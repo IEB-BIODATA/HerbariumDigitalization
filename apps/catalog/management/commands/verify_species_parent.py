@@ -1,3 +1,66 @@
+"""
+Verify and repair the parent of infraspecific taxa stored in ``Species``.
+
+Usage::
+
+    python manage.py verify_species_parent
+
+An infraspecific taxon (subspecies, variety or form) should hang from the
+species that shares its genus and specific epithet, not directly from the
+genus. ``Species.save()`` falls back to the genus as parent when no parent is
+set, so taxa loaded without an explicit species parent end up attached to the
+genus. This command finds the correct species parent and reassigns it.
+
+Taxon ranks are matched by ``TaxonRank`` primary key (hardcoded):
+
+    1. ``especie``: candidate parents.
+    2. ``subespecie``, 3. ``variedad``, 4. ``forma``: taxa whose parent is
+       checked, in that order.
+
+For each taxon of rank 2, 3 and 4, the candidate parents are the rank-1
+``Species`` rows with the same ``genus`` and ``specific_epithet``:
+
+    a. Exactly one candidate: the taxon's parent is set to that species
+       (``parent_content_type`` = ``Species``, ``parent_taxon_id`` = the
+       species' ``unique_taxon_id``) and the taxon is saved. If the previous
+       parent was different, an info line is printed; if the species was
+       flagged ``determined`` (terminal), the flag is set to ``False`` and the
+       species is saved, since it now has children.
+    b. More than one candidate: an error is printed and the taxon is left
+       unchanged.
+    c. No candidate: a warning is printed, the taxon is left unchanged and is
+       grouped under the name ``"<genus> <specific_epithet>"``.
+
+After all ranks are processed, each group from case c with two or more taxa
+produces a new rank-1 ``Species`` with:
+
+    a. ``genus``, ``specific_epithet`` and ``scientific_name_authorship``
+       copied from the first taxon of the group.
+    b. ``in_argentina``, ``in_bolivia``, ``in_peru`` set to ``True`` if any
+       taxon of the group has it.
+    c. ``determined`` = ``False``.
+    d. ``minimum_height`` / ``maximum_height`` = the minimum / maximum of the
+       non-null values of the group.
+    e. Every many-to-many field set to the union of the group's values.
+
+Groups with a single taxon only print an info line; no species is created.
+
+Notes:
+
+    1. The command writes to the database. There is no dry-run option and no
+       wrapping transaction: each ``save()`` is committed as it happens, and
+       every save runs ``Species.save()`` side effects.
+    2. Taxa in groups that produced a new species are not re-parented in the
+       same run. Running the command a second time attaches them to the new
+       species (case a).
+    3. If no taxon exists for one of ranks 2, 3 or 4, the command fails with
+       ``AttributeError`` (``taxa.first()`` returns ``None``).
+    4. The authorship of a new species is taken from an infraspecific taxon
+       and may need manual correction.
+
+Output streams: info lines go to stdout; warnings (no candidate) and errors
+(several candidates) go to stderr.
+"""
 from typing import List
 
 from django.contrib.contenttypes.models import ContentType
@@ -7,6 +70,14 @@ from apps.catalog.models import Species, SpeciesQuerySet
 
 
 def check_parent(possible_parent: SpeciesQuerySet, taxa: SpeciesQuerySet, command: "Command", new_parents: dict):
+    """
+    Assign each taxon in ``taxa`` to its matching species in ``possible_parent``.
+
+    A match has the same ``genus`` and ``specific_epithet``. Taxa without a
+    match are appended to ``new_parents`` (mutated in place) under the key
+    ``"<genus name> <specific_epithet>"``. Taxa with several matches are
+    reported and skipped. ``taxa`` must not be empty.
+    """
     command.stdout.write(command.style.HTTP_INFO(f'Checking {taxa.first().taxon_rank.name}'))
     for obj in taxa:
         parent = possible_parent.filter(genus=obj.genus, specific_epithet=obj.specific_epithet).all()
@@ -35,6 +106,13 @@ def check_parent(possible_parent: SpeciesQuerySet, taxa: SpeciesQuerySet, comman
 
 
 def generate_new_parent(new_parent_name: str, children: List[Species], command: "Command"):
+    """
+    Create the missing species ``new_parent_name`` from its infraspecific ``children``.
+
+    Only runs when there are at least two children; otherwise it prints a
+    message and does nothing. The new species merges the children's data (see
+    the module docstring). The children are not re-parented here.
+    """
     if len(children) > 1:
         command.stdout.write(command.style.HTTP_INFO(f"New species {new_parent_name}"))
         model_child = children[0]
@@ -69,7 +147,10 @@ def generate_new_parent(new_parent_name: str, children: List[Species], command: 
         command.stdout.write(command.style.HTTP_INFO(f"Just one children for {new_parent_name}"))
 
 class Command(BaseCommand):
-    help = 'Verify the parent of species models'
+    help = (
+        'Reassign subspecies, varieties and forms to the species with the same genus and specific epithet, '
+        'and create missing species shared by two or more of them. Writes to the database.'
+    )
 
     def handle(self, *args, **kwargs):
         species = Species.objects.filter(taxon_rank=1)
