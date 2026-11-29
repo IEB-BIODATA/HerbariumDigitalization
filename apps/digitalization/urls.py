@@ -49,4 +49,5 @@ urlpatterns = [
     re_path(r'^postprocessing_log$', views.postprocessing_log, name='postprocessing_log'),
     re_path(r'^postprocessing_log_table$', views.postprocessing_log_table, name='postprocessing_log_table'),
     re_path(r'^update_voucher/(?P<voucher_id>\d+)/$', views.update_voucher, name='update_voucher'),
+    re_path(r'^mark_curatorship/(?P<voucher_id>\d+)$', views.mark_curatorship, name='mark_curatorship'),
 ]
