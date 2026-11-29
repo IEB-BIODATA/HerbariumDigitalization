@@ -65,11 +65,12 @@ from typing import List
 
 from django.contrib.contenttypes.models import ContentType
 from django.core.management.base import BaseCommand
+from tqdm import tqdm
 
 from apps.catalog.models import Species, SpeciesQuerySet
 
 
-def check_parent(possible_parent: SpeciesQuerySet, taxa: SpeciesQuerySet, command: "Command", new_parents: dict):
+def check_parent(possible_parent: SpeciesQuerySet, taxa: SpeciesQuerySet, command: "Command", new_parents: dict, progress: tqdm):
     """
     Assign each taxon in ``taxa`` to its matching species in ``possible_parent``.
 
@@ -79,7 +80,10 @@ def check_parent(possible_parent: SpeciesQuerySet, taxa: SpeciesQuerySet, comman
     reported and skipped. ``taxa`` must not be empty.
     """
     command.stdout.write(command.style.HTTP_INFO(f'Checking {taxa.first().taxon_rank.name}'))
+    progress.total = (progress.total or 0) + taxa.count()
+    progress.refresh()
     for obj in taxa:
+        progress.update(1)
         parent = possible_parent.filter(genus=obj.genus, specific_epithet=obj.specific_epithet).all()
         if len(parent) == 0:
             command.stderr.write(command.style.WARNING(f'None possible parent on {obj}'))
@@ -155,8 +159,10 @@ class Command(BaseCommand):
     def handle(self, *args, **kwargs):
         species = Species.objects.filter(taxon_rank=1)
         new_parents = dict()
-        check_parent(species, Species.objects.filter(taxon_rank=2), self, new_parents)
-        check_parent(species, Species.objects.filter(taxon_rank=3), self, new_parents)
-        check_parent(species, Species.objects.filter(taxon_rank=4), self, new_parents)
+        progress = tqdm(total=0)
+        check_parent(species, Species.objects.filter(taxon_rank=2), self, new_parents, progress)
+        check_parent(species, Species.objects.filter(taxon_rank=3), self, new_parents, progress)
+        check_parent(species, Species.objects.filter(taxon_rank=4), self, new_parents, progress)
+        progress.close()
         for new_parent_name, children in new_parents.items():
             generate_new_parent(new_parent_name, children, self)
