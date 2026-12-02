@@ -1,4 +1,5 @@
 import asyncio
+from io import BytesIO
 
 import boto3
 from botocore.exceptions import ClientError
@@ -6,6 +7,7 @@ from django.conf import settings
 from django.core.files.base import ContentFile
 from django.core.management.base import BaseCommand
 from django.db import close_old_connections
+from PIL import Image
 from tqdm import tqdm
 
 from apps.digitalization.models import VoucherImported
@@ -28,7 +30,17 @@ def process_voucher(voucher):
     with voucher.image_resized_10.open("rb") as f:
         saved_name = public_storage.save(base_name.format("10"), ContentFile(f.read()))
         VoucherImported.objects.filter(pk=voucher.pk).update(image_public_resized_10=saved_name)
-
+    with voucher.image.open("rb") as f, Image.open(f) as img:
+        output = BytesIO()
+        img.save(output, format="JPEG", icc_profile=img.info.get("icc_profile"))
+    public_name = "{}_{}_{:07}_public.jpg".format(
+        voucher.herbarium.institution_code,
+        voucher.herbarium.collection_code,
+        voucher.catalog_number,
+    )
+    image_public_storage = VoucherImported._meta.get_field("image_public").storage
+    saved_name = image_public_storage.save(public_name, ContentFile(output.getvalue()))
+    VoucherImported.objects.filter(pk=voucher.pk).update(image_public=saved_name)
 
 def _process_voucher_in_thread(voucher):
     close_old_connections()
@@ -84,7 +96,12 @@ class Command(BaseCommand):
                     response = await asyncio.to_thread(s3.head_object, Bucket=bucket_name, Key=image_key)
                 storage_class = response.get('StorageClass', 'STANDARD')
                 restore = response.get('Restore')
-                if storage_class not in ARCHIVE_CLASSES or (restore and 'ongoing-request="false"' in restore):
+                if storage_class not in ARCHIVE_CLASSES:
+                    tqdm.write("Voucher {} ({}) skipped: storage class {} is not archived".format(
+                        voucher.pk, image_key, storage_class))
+                    bar.update(1)
+                    return False
+                if restore and 'ongoing-request="false"' in restore:
                     break
                 if restore is None:
                     async with semaphore:
