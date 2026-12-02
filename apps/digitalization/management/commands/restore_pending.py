@@ -1,49 +1,106 @@
-import time
+import asyncio
 
 import boto3
+from botocore.exceptions import ClientError
 from django.core.management.base import BaseCommand
+from django.db import close_old_connections
+from tqdm import tqdm
 
 from apps.digitalization.models import VoucherImported
 from intranet.utils import send_mail
+
+ARCHIVE_CLASSES = {'DEEP_ARCHIVE', 'GLACIER'}
+
+
+def process_voucher(voucher):
+    return
+
+
+def _process_voucher_in_thread(voucher):
+    close_old_connections()
+    try:
+        process_voucher(voucher)
+    finally:
+        close_old_connections()
 
 
 class Command(BaseCommand):
     def add_arguments(self, parser):
         parser.add_argument('mail', type=str, help='Mail address to notified')
+        parser.add_argument('--workers', type=int, default=16,
+                            help='Maximum concurrent S3/processing calls')
+        parser.add_argument('--interval', type=int, default=10 * 60,
+                            help='Seconds between restore status checks per voucher')
 
     def handle(self, *args, **kwargs):
         mail_to_notify = kwargs['mail']
+        vouchers = list(VoucherImported.objects.filter(biodata_code__voucher_state=8))
+        restored, failed = asyncio.run(
+            self._restore_all(vouchers, kwargs['workers'], kwargs['interval'])
+        )
+        if failed:
+            body = "Restored {}/{}. Failed: {}".format(restored, len(vouchers), ", ".join(map(str, failed)))
+        else:
+            body = "Everything restored"
+        send_mail(body, mail_to_notify, "Pending images")
+
+    async def _restore_all(self, vouchers, workers, interval):
         s3 = boto3.client('s3')
-        objects = VoucherImported.objects.filter(biodata_code__voucher_state=8)
-        total = objects.count()
-        obj_to_restore = [(obj, 0) for obj in objects]
-        restored = sum([state == 2 for _, state in obj_to_restore])
-        while restored < total:
-            for i, (obj, state) in enumerate(obj_to_restore):
-                bucket_name = obj.image_raw.storage.bucket_name
-                image_key = obj.image_raw.storage.location + "/" + obj.image_raw.name
-                if state == 2:
-                    continue
-                response = s3.head_object(Bucket=bucket_name, Key=image_key)
-                if response["StorageClass"] == 'DEEP_ARCHIVE':
-                    if 'Restore' in response:
-                        if 'ongoing-request="true"' in response['Restore']:
-                            obj_to_restore[i] = (obj, 1)
-                        else:
-                            obj_to_restore[i] = (obj, 2)
-                    else:
-                        s3.restore_object(
-                            Bucket=bucket_name,
-                            Key=image_key,
-                            RestoreRequest={
-                                'Days': 7,
-                                'GlacierJobParameters': {
-                                    'Tier': 'Standard',
+        semaphore = asyncio.Semaphore(workers)
+        in_progress = set()
+        failed = []
+        with tqdm(total=len(vouchers), desc="Restoring vouchers", unit="voucher") as bar:
+            def update_postfix():
+                bar.set_postfix(in_progress=len(in_progress), failed=len(failed))
+
+            tasks = [
+                self._restore_voucher(s3, voucher, semaphore, interval, bar, in_progress, failed, update_postfix)
+                for voucher in vouchers
+            ]
+            results = await asyncio.gather(*tasks)
+        return sum(results), failed
+
+    async def _restore_voucher(self, s3, voucher, semaphore, interval, bar, in_progress, failed, update_postfix):
+        bucket_name = voucher.image_raw.storage.bucket_name
+        image_key = voucher.image_raw.storage.location + "/" + voucher.image_raw.name
+        try:
+            while True:
+                async with semaphore:
+                    response = await asyncio.to_thread(s3.head_object, Bucket=bucket_name, Key=image_key)
+                storage_class = response.get('StorageClass', 'STANDARD')
+                restore = response.get('Restore')
+                if storage_class not in ARCHIVE_CLASSES or (restore and 'ongoing-request="false"' in restore):
+                    break
+                if restore is None:
+                    async with semaphore:
+                        try:
+                            await asyncio.to_thread(
+                                s3.restore_object,
+                                Bucket=bucket_name,
+                                Key=image_key,
+                                RestoreRequest={
+                                    'Days': 7,
+                                    'GlacierJobParameters': {
+                                        'Tier': 'Standard',
+                                    }
                                 }
-                            }
-                        )
-            restored = sum([state == 2 for _, state in obj_to_restore])
-            print("Object restored: {}/{}".format(restored, total), end="\t")
-            print("Object in progress: {}/{}".format(sum([state == 1 for _, state in obj_to_restore]), total))
-            time.sleep(10 * 60)
-        send_mail("Everything restored", mail_to_notify,"Pending images")
+                            )
+                        except ClientError as e:
+                            if e.response['Error']['Code'] != 'RestoreAlreadyInProgress':
+                                raise
+                in_progress.add(voucher.pk)
+                update_postfix()
+                await asyncio.sleep(interval)
+
+            in_progress.discard(voucher.pk)
+            async with semaphore:
+                await asyncio.to_thread(_process_voucher_in_thread, voucher)
+            bar.update(1)
+            update_postfix()
+            return True
+        except Exception as e:
+            in_progress.discard(voucher.pk)
+            failed.append(voucher.pk)
+            tqdm.write("Voucher {} ({}) failed: {}".format(voucher.pk, image_key, e))
+            update_postfix()
+            return False
