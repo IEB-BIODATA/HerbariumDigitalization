@@ -2,6 +2,7 @@ import asyncio
 
 import boto3
 from botocore.exceptions import ClientError
+from django.conf import settings
 from django.core.files.base import ContentFile
 from django.core.management.base import BaseCommand
 from django.db import close_old_connections
@@ -25,9 +26,8 @@ def process_voucher(voucher):
         saved_name = public_storage.save(base_name.format("60"), ContentFile(f.read()))
         VoucherImported.objects.filter(pk=voucher.pk).update(image_public_resized_60=saved_name)
     with voucher.image_resized_10.open("rb") as f:
-        saved_name = public_storage.save(base_name.format("60"), ContentFile(f.read()))
+        saved_name = public_storage.save(base_name.format("10"), ContentFile(f.read()))
         VoucherImported.objects.filter(pk=voucher.pk).update(image_public_resized_10=saved_name)
-    voucher.save()
 
 
 def _process_voucher_in_thread(voucher):
@@ -60,7 +60,7 @@ class Command(BaseCommand):
         send_mail(body, mail_to_notify, "Pending images")
 
     async def _restore_all(self, vouchers, workers, interval):
-        s3 = boto3.client('s3')
+        s3 = boto3.client('s3', region_name=settings.AWS_S3_REGION_NAME)
         semaphore = asyncio.Semaphore(workers)
         in_progress = set()
         failed = []
