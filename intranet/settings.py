@@ -314,12 +314,20 @@ LEAFLET_CONFIG = {
 
 LOGGING = {
     'version': 1,
-    'disable_existing_loggers': True,
+    'disable_existing_loggers': False,
+    'filters': {
+        'project_level': {
+            '()': 'intranet.log_filters.ProjectLevelFilter',
+            'project_level': 'DEBUG' if DEBUG else 'INFO',
+            'others_level': 'WARNING',
+        },
+    },
     'handlers': {
         'console': {
-            'level': 'DEBUG' if DEBUG else 'INFO',
+            'level': 'DEBUG',
             'class': 'logging.StreamHandler',
             'formatter': 'gunicorn',
+            'filters': ['project_level'],
         },
     },
     'formatters': {
@@ -331,5 +339,9 @@ LOGGING = {
     'root': {
         'handlers': ['console'],
         'level': 'DEBUG',
+    },
+    'loggers': {
+        'django': {'handlers': [], 'level': 'NOTSET', 'propagate': True},
+        'django.server': {'handlers': [], 'level': 'NOTSET', 'propagate': True},
     },
 }
