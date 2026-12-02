@@ -2,6 +2,7 @@ import asyncio
 
 import boto3
 from botocore.exceptions import ClientError
+from django.core.files.base import ContentFile
 from django.core.management.base import BaseCommand
 from django.db import close_old_connections
 from tqdm import tqdm
@@ -13,7 +14,20 @@ ARCHIVE_CLASSES = {'DEEP_ARCHIVE', 'GLACIER'}
 
 
 def process_voucher(voucher):
-    return
+    public_storage = VoucherImported._meta.get_field("image_public_resized_60").storage
+    base_name = "{}_{}_{:07}_resized_{}.jpg".format(
+        voucher.herbarium.institution_code,
+        voucher.herbarium.collection_code,
+        voucher.catalog_number,
+        "{}"
+    )
+    with voucher.image_resized_60.open("rb") as f:
+        saved_name = public_storage.save(base_name.format("60"), ContentFile(f.read()))
+        VoucherImported.objects.filter(pk=voucher.pk).update(image_public_resized_60=saved_name)
+    with voucher.image_resized_10.open("rb") as f:
+        saved_name = public_storage.save(base_name.format("60"), ContentFile(f.read()))
+        VoucherImported.objects.filter(pk=voucher.pk).update(image_public_resized_10=saved_name)
+    voucher.save()
 
 
 def _process_voucher_in_thread(voucher):
@@ -34,7 +48,8 @@ class Command(BaseCommand):
 
     def handle(self, *args, **kwargs):
         mail_to_notify = kwargs['mail']
-        vouchers = list(VoucherImported.objects.filter(biodata_code__voucher_state=8))
+        # vouchers = list(VoucherImported.objects.filter(biodata_code__voucher_state=8))
+        vouchers = list(VoucherImported.objects.filter(herbarium=1, catalog_number__in=[7, 8]))
         restored, failed = asyncio.run(
             self._restore_all(vouchers, kwargs['workers'], kwargs['interval'])
         )
