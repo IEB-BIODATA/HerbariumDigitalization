@@ -76,8 +76,8 @@ class Command(BaseCommand):
         return sum(results), failed
 
     async def _restore_voucher(self, s3, voucher, semaphore, interval, bar, in_progress, failed, update_postfix):
-        bucket_name = voucher.image_raw.storage.bucket_name
-        image_key = voucher.image_raw.storage.location + "/" + voucher.image_raw.name
+        bucket_name = voucher.image.storage.bucket_name
+        image_key = voucher.image.storage.location + "/" + voucher.image.name
         try:
             while True:
                 async with semaphore:
