@@ -2,6 +2,7 @@ import asyncio
 from io import BytesIO
 
 import boto3
+from botocore.config import Config
 from botocore.exceptions import ClientError
 from django.conf import settings
 from django.core.files.base import ContentFile
@@ -10,13 +11,15 @@ from django.db import close_old_connections
 from PIL import Image
 from tqdm import tqdm
 
+
 from apps.digitalization.models import VoucherImported
 from intranet.utils import send_mail
 
 ARCHIVE_CLASSES = {'DEEP_ARCHIVE', 'GLACIER'}
 
 
-def process_voucher(voucher):
+def process_voucher(voucher_id):
+    voucher = VoucherImported.objects.get(pk=voucher_id)
     public_storage = VoucherImported._meta.get_field("image_public_resized_60").storage
     base_name = "{}_{}_{:07}_resized_{}.jpg".format(
         voucher.herbarium.institution_code,
@@ -62,7 +65,8 @@ class Command(BaseCommand):
     def handle(self, *args, **kwargs):
         mail_to_notify = kwargs['mail']
         # vouchers = list(VoucherImported.objects.filter(biodata_code__voucher_state=8))
-        vouchers = list(VoucherImported.objects.filter(herbarium=1, catalog_number__in=[7, 8]))
+        vouchers = list(VoucherImported.objects.filter(biodata_code__voucher_state=7, processed=False).values_list("pk", "image"))
+
         restored, failed = asyncio.run(
             self._restore_all(vouchers, kwargs['workers'], kwargs['interval'])
         )
@@ -73,24 +77,29 @@ class Command(BaseCommand):
         send_mail(body, mail_to_notify, "Pending images")
 
     async def _restore_all(self, vouchers, workers, interval):
-        s3 = boto3.client('s3', region_name=settings.AWS_S3_REGION_NAME)
+        s3 = boto3.client(
+            's3',
+            region_name=settings.AWS_S3_REGION_NAME,
+            config=Config(max_pool_connections=workers),
+        )
         semaphore = asyncio.Semaphore(workers)
         in_progress = set()
         failed = []
+        storage = VoucherImported._meta.get_field("image").storage
         with tqdm(total=len(vouchers), desc="Restoring vouchers", unit="voucher") as bar:
             def update_postfix():
                 bar.set_postfix(in_progress=len(in_progress), failed=len(failed))
 
             tasks = [
-                self._restore_voucher(s3, voucher, semaphore, interval, bar, in_progress, failed, update_postfix)
+                self._restore_voucher(s3, voucher, semaphore, interval, bar, in_progress, failed, update_postfix, storage)
                 for voucher in vouchers
             ]
             results = await asyncio.gather(*tasks)
         return sum(results), failed
 
-    async def _restore_voucher(self, s3, voucher, semaphore, interval, bar, in_progress, failed, update_postfix):
-        bucket_name = voucher.image.storage.bucket_name
-        image_key = voucher.image.storage.location + "/" + voucher.image.name
+    async def _restore_voucher(self, s3, voucher, semaphore, interval, bar, in_progress, failed, update_postfix, storage):
+        bucket_name = storage.bucket_name
+        image_key = storage.location + "/" + voucher[1]
         try:
             while True:
                 async with semaphore:
@@ -99,7 +108,7 @@ class Command(BaseCommand):
                 restore = response.get('Restore')
                 if storage_class not in ARCHIVE_CLASSES:
                     tqdm.write("Voucher {} ({}) skipped: storage class {} is not archived".format(
-                        voucher.pk, image_key, storage_class))
+                        voucher[0], image_key, storage_class))
                     bar.update(1)
                     return False
                 if restore and 'ongoing-request="false"' in restore:
@@ -121,19 +130,19 @@ class Command(BaseCommand):
                         except ClientError as e:
                             if e.response['Error']['Code'] != 'RestoreAlreadyInProgress':
                                 raise
-                in_progress.add(voucher.pk)
+                in_progress.add(voucher[0])
                 update_postfix()
                 await asyncio.sleep(interval)
 
-            in_progress.discard(voucher.pk)
+            in_progress.discard(voucher[0])
             async with semaphore:
                 await asyncio.to_thread(_process_voucher_in_thread, voucher)
             bar.update(1)
             update_postfix()
             return True
         except Exception as e:
-            in_progress.discard(voucher.pk)
-            failed.append(voucher.pk)
-            tqdm.write("Voucher {} ({}) failed: {}".format(voucher.pk, image_key, e))
+            in_progress.discard(voucher[0])
+            failed.append(voucher[0])
+            tqdm.write("Voucher {} ({}) failed: {}".format(voucher[0], image_key, e))
             update_postfix()
             return False
