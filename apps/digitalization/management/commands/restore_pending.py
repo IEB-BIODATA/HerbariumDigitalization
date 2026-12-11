@@ -43,7 +43,10 @@ def process_voucher(voucher_id):
     )
     image_public_storage = VoucherImported._meta.get_field("image_public").storage
     saved_name = image_public_storage.save(public_name, ContentFile(output.getvalue()))
-    VoucherImported.objects.filter(pk=voucher.pk).update(image_public=saved_name)
+    VoucherImported.objects.filter(pk=voucher.pk).update(
+        image_public=saved_name,
+        iiif=f"{settings.CANTALOUPE_HOST}/iiif/2/{saved_name}/info.json",
+    )
     VoucherImported.objects.filter(pk=voucher.pk).update(processed=True)
 
 def _process_voucher_in_thread(voucher):
