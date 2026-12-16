@@ -634,9 +634,8 @@ class VoucherImported(Voucher):
         self.save()
         return
 
-    def upload_scaled_image(self, image: Union[File, BinaryIO], scale: int, public: bool = False):
-        add_public = "_public" if public else ""
-        self.__upload_image__(image, f"{add_public}_resized_{scale}.jpg", f"image{add_public}_resized_{scale}")
+    def upload_scaled_image(self, image: Union[File, BinaryIO], scale: int):
+        self.__upload_image__(image, f"_resized_{scale}.jpg", f"image_resized_{scale}")
         self.save()
         return
 
