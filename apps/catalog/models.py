@@ -1306,6 +1306,7 @@ class Species(ScientificName):
         "determined": "terminal",
         "id_taxa_origin": "id del taxón de origen",
         "basionym": "basiónimo",
+        "cites": "CITES",
     }
 
     id_taxa = models.IntegerField(verbose_name=_("ID Taxa"), blank=True, null=True, help_text="")
@@ -1334,6 +1335,7 @@ class Species(ScientificName):
     parent_taxon_id = models.PositiveIntegerField()
     parent_name = GenericForeignKey("parent_content_type", "parent_taxon_id")
     basionym = models.ForeignKey("Synonymy", verbose_name=_("Basionym"), blank=True, null=True, on_delete=models.SET_NULL, related_name="basionym_of")
+    cites = models.BooleanField(default=False, verbose_name=_("Cites"))
 
     objects = SpeciesQuerySet.as_manager()
 

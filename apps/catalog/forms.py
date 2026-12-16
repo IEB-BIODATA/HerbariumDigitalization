@@ -175,7 +175,8 @@ class SpeciesForm(TaxonomicForm):
             'minimum_height', 'maximum_height',
             'common_names', 'region',
             'notes', 'type_id', 'references',
-            'conservation_status', 'determined', 'id_mma', 'basionym'
+            'conservation_status', 'determined', 'id_mma', 'basionym',
+            'cites',
         )
 
         widgets = {
@@ -221,6 +222,7 @@ class SpeciesForm(TaxonomicForm):
                        "multiple data-multiple-separator": ','}),
             'determined': forms.CheckboxInput(attrs={'class': "form-check-input"}),
             'id_mma': forms.TextInput(attrs={'class': "form-control"}),
+            'cites': forms.CheckboxInput(attrs={'class': "form-check-input"}),
         }
 
     def __init__(self, *args, **kwargs):

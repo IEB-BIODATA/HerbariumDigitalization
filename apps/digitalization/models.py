@@ -532,12 +532,9 @@ class Voucher(models.Model):
     identified_by = models.CharField(verbose_name=_("Identified by"), max_length=100, blank=True, null=True)
     date_identified = models.IntegerField(verbose_name=_("Date Identified"), max_length=100, blank=True, null=True)
     iiif = models.CharField(verbose_name=_("IIIF"), max_length=100, blank=True, null=True)
-    image_public_resized_10 = models.ImageField(verbose_name=_("%d Times Smaller Public Image Scale") % 10,
-                                                storage=PublicMediaStorage(), blank=True, null=True)
+    image_resized_10 = models.ImageField(verbose_name=_("%d Times Smaller Public Image Scale") % 10,
+                                         storage=PublicMediaStorage(), blank=True, null=True)
     point = models.PointField(verbose_name=_("Point"), null=True, blank=True, )
-    decimal_latitude_public = models.FloatField(verbose_name=_("Public Latitude"), blank=True, null=True)
-    decimal_longitude_public = models.FloatField(verbose_name=_("Public Longitude"), blank=True, null=True)
-    point_public = models.PointField(verbose_name=_("Public Point"), null=True, blank=True, )
 
     associated_sequences = models.URLField(null=True, blank=True, verbose_name=_("Associated Sequences"))
 
@@ -556,6 +553,15 @@ class Voucher(models.Model):
         public_point = integer + min_round / 60
         return public_point
 
+    def get_decimal_latitude(self):
+        return self.decimal_latitude
+
+    def get_decimal_longitude(self):
+        return self.decimal_longitude
+
+    def get_point(self):
+        return self.point
+
 
 class VoucherImported(Voucher):
     vouchers_file = models.ForeignKey(PriorityVouchersFile, verbose_name=_("Priority Vouchers File"),
@@ -563,13 +569,9 @@ class VoucherImported(Voucher):
     biodata_code = models.ForeignKey(BiodataCode, verbose_name=_("BIODATA Code"), on_delete=models.CASCADE,
                                      blank=True, null=True)
     image = models.ImageField(verbose_name=_("Image"), storage=GlacierPrivateMediaStorage(), blank=True, null=True)
-    image_resized_10 = models.ImageField(verbose_name=_("%d Times Smaller Image Scale") % 10,
-                                         storage=IAPrivateMediaStorage(), blank=True, null=True)
-    image_resized_60 = models.ImageField(verbose_name=_("%d Times Smaller Image Scale") % 60,
-                                         storage=IAPrivateMediaStorage(), blank=True, null=True)
     image_public = models.ImageField(verbose_name=_("Public Image"), storage=PublicMediaStorage(), blank=True,
                                      null=True)
-    image_public_resized_60 = models.ImageField(verbose_name=_("%d Times Smaller Public Image Scale") % 60,
+    image_resized_60 = models.ImageField(verbose_name=_("%d Times Smaller Public Image Scale") % 60,
                                                 storage=PublicMediaStorage(), blank=True, null=True)
     image_raw = models.ImageField(verbose_name=_("Raw Image"), storage=GlacierPrivateMediaStorage(), blank=True,
                                   null=True)
@@ -590,14 +592,14 @@ class VoucherImported(Voucher):
             return
 
     def image_voucher_thumb_url(self):
-        if self.image_public_resized_10:
-            return self.image_public_resized_10.url
+        if self.image_resized_10:
+            return self.image_resized_10.url
         else:
             return '#'
 
     def image_voucher_url(self):
-        if self.image_public_resized_60:
-            return self.image_public_resized_60.url
+        if self.image_resized_60:
+            return self.image_resized_60.url
         else:
             return '#'
 
@@ -756,6 +758,26 @@ class VoucherImported(Voucher):
 class VoucherRepatriated(Voucher):
     verbatim_scientific_name = models.CharField(verbose_name=_("Verbatim Scientific Name"), max_length=300, blank=True, null=True)
     rejected = models.BooleanField(verbose_name=_("Rejected"), default=False)
+
+
+class VoucherCITES(VoucherImported):
+    decimal_latitude_public = models.FloatField(verbose_name=_("Public Latitude"), blank=True, null=True)
+    decimal_longitude_public = models.FloatField(verbose_name=_("Public Longitude"), blank=True, null=True)
+    point_public = models.PointField(verbose_name=_("Public Point"), null=True, blank=True, )
+    image_private_resized_10 = models.ImageField(verbose_name=_("%d Times Smaller Private Image Scale") % 10,
+                                                 storage=IAPrivateMediaStorage(), blank=True, null=True)
+    image_private_resized_60 = models.ImageField(verbose_name=_("%d Times Smaller Private Image Scale") % 60,
+                                                 storage=IAPrivateMediaStorage(), blank=True, null=True)
+
+    def get_decimal_latitude(self):
+        return self.decimal_latitude_public
+
+    def get_decimal_longitude(self):
+        return self.decimal_longitude_public
+
+    def get_point(self):
+        return self.point_public
+
 
 
 class TypeStatus(models.Model):
@@ -942,15 +964,16 @@ class VouchersView(models.Model):
            v.decimal_longitude,
            v.identified_by,
            v.date_identified,
-           v.decimal_latitude_public,
-           v.decimal_longitude_public,
+           c.decimal_latitude_public,
+           c.decimal_longitude_public,
            voucher.priority
     FROM digitalization_voucherimported voucher
          JOIN digitalization_voucher v ON v.id = voucher.voucher_ptr_id
          JOIN digitalization_herbarium herbarium ON v.herbarium_id = herbarium.id
          JOIN digitalization_priorityvouchersfile voucherfile ON voucher.vouchers_file_id = voucherfile.id
          JOIN digitalization_biodatacode biodatacode ON voucher.biodata_code_id = biodatacode.id
-         JOIN catalog_species species ON v.scientific_name_id = species.id;
+         JOIN catalog_species species ON v.scientific_name_id = species.id
+         LEFT JOIN digitalization_vouchercites c ON c.voucherimported_ptr_id = v.id;
 
     CREATE UNIQUE INDEX vouchers_view_id_idx
         ON vouchers_view (id);
