@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-07-17 13:05-0400\n"
+"POT-Creation-Date: 2026-11-28 22:24-0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -18,514 +18,523 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: apps/digitalization/forms.py:108
+#: apps/digitalization/forms.py:110
 msgid "Attached Taxon"
 msgstr "Attached Taxon"
 
-#: apps/digitalization/forms.py:143
+#: apps/digitalization/forms.py:145
 msgid "No taxon with that id"
 msgstr "No taxon with that id"
 
-#: apps/digitalization/forms.py:185
+#: apps/digitalization/forms.py:187
 msgid "(Add new licence)"
 msgstr "(Add new licence)"
 
-#: apps/digitalization/models.py:39
+#: apps/digitalization/models.py:45
 msgid "No State"
 msgstr "No State"
 
-#: apps/digitalization/models.py:40
+#: apps/digitalization/models.py:46
 msgid "Found"
 msgstr "Found"
 
-#: apps/digitalization/models.py:41
+#: apps/digitalization/models.py:47
 msgid "Not Found"
 msgstr "Not Found"
 
-#: apps/digitalization/models.py:42
+#: apps/digitalization/models.py:48
 msgid "Borrowed"
 msgstr "Borrowed"
 
-#: apps/digitalization/models.py:43
+#: apps/digitalization/models.py:49
 msgid "Lost"
 msgstr "Lost"
 
-#: apps/digitalization/models.py:44
+#: apps/digitalization/models.py:50
 msgid "Found And Borrowed"
 msgstr "Found And Borrowed"
 
-#: apps/digitalization/models.py:45
+#: apps/digitalization/models.py:51
 msgid "In Curatorship"
 msgstr "In Curatorship"
 
-#: apps/digitalization/models.py:46
+#: apps/digitalization/models.py:52
 msgid "Digitalized"
 msgstr "Digitalized"
 
-#: apps/digitalization/models.py:47
+#: apps/digitalization/models.py:53
 msgid "Pending"
 msgstr "Pending"
 
-#: apps/digitalization/models.py:51 apps/digitalization/models.py:695
+#: apps/digitalization/models.py:57 apps/digitalization/models.py:825
 msgid "Protected Area"
 msgstr "Protected Area"
 
-#: apps/digitalization/models.py:52
+#: apps/digitalization/models.py:58
 msgid "Private Conservation"
 msgstr "Private Conservation"
 
-#: apps/digitalization/models.py:53
+#: apps/digitalization/models.py:59
 msgid "Other Designations"
 msgstr "Other Designations"
 
-#: apps/digitalization/models.py:57
+#: apps/digitalization/models.py:63
 msgid "strict nature reserve"
 msgstr "strict nature reserve"
 
-#: apps/digitalization/models.py:58
+#: apps/digitalization/models.py:64
 msgid "wilderness area"
 msgstr "wilderness area"
 
-#: apps/digitalization/models.py:59
+#: apps/digitalization/models.py:65
 msgid "national park"
 msgstr "national park"
 
-#: apps/digitalization/models.py:60
+#: apps/digitalization/models.py:66
 msgid "natural monument or feature"
 msgstr "natural monument or feature"
 
-#: apps/digitalization/models.py:61
+#: apps/digitalization/models.py:67
 msgid "habitat or species management area"
 msgstr "habitat or species management area"
 
-#: apps/digitalization/models.py:62
+#: apps/digitalization/models.py:68
 msgid "protected landscape or seascape"
 msgstr "protected landscape or seascape"
 
-#: apps/digitalization/models.py:63
+#: apps/digitalization/models.py:69
 msgid "protected area with sustainable use of natural resources"
 msgstr "protected area with sustainable use of natural resources"
 
-#: apps/digitalization/models.py:67 apps/digitalization/models.py:631
+#: apps/digitalization/models.py:73 apps/digitalization/models.py:761
 msgid "Type"
 msgstr "Type"
 
-#: apps/digitalization/models.py:68
+#: apps/digitalization/models.py:74
 msgid "Holotype"
 msgstr "Holotype"
 
-#: apps/digitalization/models.py:69
+#: apps/digitalization/models.py:75
 msgid "Lectotype"
 msgstr "Lectotype"
 
-#: apps/digitalization/models.py:70
+#: apps/digitalization/models.py:76
 msgid "Isotype"
 msgstr "Isotype"
 
-#: apps/digitalization/models.py:71
+#: apps/digitalization/models.py:77
 msgid "Syntype"
 msgstr "Syntype"
 
-#: apps/digitalization/models.py:72
+#: apps/digitalization/models.py:78
 msgid "Paratype"
 msgstr "Paratype"
 
-#: apps/digitalization/models.py:73
+#: apps/digitalization/models.py:79
 msgid "Neotype"
 msgstr "Neotype"
 
-#: apps/digitalization/models.py:74
+#: apps/digitalization/models.py:80
 msgid "Epitype"
 msgstr "Epitype"
 
-#: apps/digitalization/models.py:75
+#: apps/digitalization/models.py:81
 #, fuzzy
 #| msgid "Lectotype"
 msgid "Isolectotype"
 msgstr "Lectotype"
 
-#: apps/digitalization/models.py:76
+#: apps/digitalization/models.py:82
 #, fuzzy
 #| msgid "Isotype"
 msgid "Isoneotype"
 msgstr "Isotype"
 
-#: apps/digitalization/models.py:77
+#: apps/digitalization/models.py:83
 #, fuzzy
 #| msgid "Holotype"
 msgid "Topotype"
 msgstr "Holotype"
 
-#: apps/digitalization/models.py:78
+#: apps/digitalization/models.py:84
 #, fuzzy
 #| msgid "Isotype"
 msgid "Iconotype"
 msgstr "Isotype"
 
-#: apps/digitalization/models.py:79
+#: apps/digitalization/models.py:85
 #, fuzzy
 #| msgid "Isotype"
 msgid "Clastotype"
 msgstr "Isotype"
 
-#: apps/digitalization/models.py:80
+#: apps/digitalization/models.py:86
 #, fuzzy
 #| msgid "Isotype"
 msgid "Cotype"
 msgstr "Isotype"
 
-#: apps/digitalization/models.py:81
+#: apps/digitalization/models.py:87
 #, fuzzy
 #| msgid "Neotype"
 msgid "Archeotype"
 msgstr "Neotype"
 
-#: apps/digitalization/models.py:82
+#: apps/digitalization/models.py:88
 #, fuzzy
 #| msgid "Isotype"
 msgid "Isosyntype"
 msgstr "Isotype"
 
-#: apps/digitalization/models.py:117 apps/digitalization/models.py:169
-#: apps/digitalization/models.py:675
+#: apps/digitalization/models.py:233 apps/digitalization/models.py:289
+#: apps/digitalization/models.py:805
 msgid "Name"
 msgstr "Name"
 
-#: apps/digitalization/models.py:118
+#: apps/digitalization/models.py:234
 msgid "Collection Code"
 msgstr "Collection Code"
 
-#: apps/digitalization/models.py:119 apps/digitalization/models.py:121
+#: apps/digitalization/models.py:235 apps/digitalization/models.py:237
+#: apps/digitalization/models.py:239
 #, python-format
 msgid "No more than %d letters"
 msgstr "No more than %d letters"
 
-#: apps/digitalization/models.py:120
+#: apps/digitalization/models.py:236
 msgid "Institution Code"
 msgstr "Institution Code"
 
-#: apps/digitalization/models.py:122
+#: apps/digitalization/models.py:238
+msgid "Dataset Name"
+msgstr ""
+
+#: apps/digitalization/models.py:242
 msgid "Metadata"
 msgstr ""
 
-#: apps/digitalization/models.py:124
+#: apps/digitalization/models.py:244
 #, fuzzy
 #| msgid "Herbarium"
 msgid "Type of Herbarium"
 msgstr "Herbarium"
 
-#: apps/digitalization/models.py:126
+#: apps/digitalization/models.py:246
 msgid "Managed"
 msgstr ""
 
-#: apps/digitalization/models.py:127
+#: apps/digitalization/models.py:247
 msgid "Repatriated"
 msgstr ""
 
-#: apps/digitalization/models.py:133 apps/digitalization/models.py:170
-#: apps/digitalization/models.py:240 apps/digitalization/models.py:265
-#: apps/digitalization/models.py:268 apps/digitalization/models.py:273
-#: apps/digitalization/models.py:389
+#: apps/digitalization/models.py:253 apps/digitalization/models.py:290
+#: apps/digitalization/models.py:360 apps/digitalization/models.py:385
+#: apps/digitalization/models.py:388 apps/digitalization/models.py:393
+#: apps/digitalization/models.py:517
 msgid "Herbarium"
 msgstr "Herbarium"
 
-#: apps/digitalization/models.py:134 apps/digitalization/models.py:269
+#: apps/digitalization/models.py:254 apps/digitalization/models.py:389
 msgid "Herbariums"
 msgstr "Herbariums"
 
-#: apps/digitalization/models.py:148 apps/digitalization/models.py:275
-#: apps/digitalization/models.py:710
+#: apps/digitalization/models.py:268 apps/digitalization/models.py:395
+#: apps/digitalization/models.py:840
 msgid "File"
 msgstr "File"
 
-#: apps/digitalization/models.py:154 apps/digitalization/models.py:173
-#: apps/digitalization/models.py:243 apps/digitalization/models.py:281
-#: apps/digitalization/models.py:677
+#: apps/digitalization/models.py:274 apps/digitalization/models.py:293
+#: apps/digitalization/models.py:363 apps/digitalization/models.py:401
+#: apps/digitalization/models.py:807
 msgid "Created at"
 msgstr "Created at"
 
-#: apps/digitalization/models.py:155 apps/digitalization/models.py:174
-#: apps/digitalization/models.py:244 apps/digitalization/models.py:282
-#: apps/digitalization/models.py:679 apps/digitalization/models.py:719
+#: apps/digitalization/models.py:275 apps/digitalization/models.py:294
+#: apps/digitalization/models.py:364 apps/digitalization/models.py:402
+#: apps/digitalization/models.py:809 apps/digitalization/models.py:849
 msgid "Created by"
 msgstr "Created by"
 
-#: apps/digitalization/models.py:164 apps/digitalization/models.py:172
+#: apps/digitalization/models.py:284 apps/digitalization/models.py:292
 msgid "Color Profile File"
 msgstr "Color Profile File"
 
-#: apps/digitalization/models.py:165
+#: apps/digitalization/models.py:285
 msgid "Color Profile Files"
 msgstr "Color Profile Files"
 
-#: apps/digitalization/models.py:171
+#: apps/digitalization/models.py:291
 msgid "Finished?"
 msgstr "Finished?"
 
-#: apps/digitalization/models.py:177
+#: apps/digitalization/models.py:297
 msgid "Generated Page"
 msgstr "Generated Page"
 
-#: apps/digitalization/models.py:178
+#: apps/digitalization/models.py:298
 msgid "Generated Pages"
 msgstr "Generated Pages"
 
-#: apps/digitalization/models.py:241
+#: apps/digitalization/models.py:361
 msgid "Code"
 msgstr "Code"
 
-#: apps/digitalization/models.py:242 apps/digitalization/models.py:393
+#: apps/digitalization/models.py:362 apps/digitalization/models.py:521
 msgid "Catalog Number"
 msgstr "Catalog Number"
 
-#: apps/digitalization/models.py:245
+#: apps/digitalization/models.py:365
 msgid "Generated QR?"
 msgstr "Generated QR?"
 
-#: apps/digitalization/models.py:246
+#: apps/digitalization/models.py:366
 msgid "Page"
 msgstr "Page"
 
-#: apps/digitalization/models.py:247
+#: apps/digitalization/models.py:367
 msgid "Voucher State"
 msgstr "Voucher State"
 
-#: apps/digitalization/models.py:250 apps/digitalization/models.py:433
+#: apps/digitalization/models.py:370 apps/digitalization/models.py:563
 msgid "BIODATA Code"
 msgstr "BIODATA Code"
 
-#: apps/digitalization/models.py:251
+#: apps/digitalization/models.py:371
 msgid "BIODATA Codes"
 msgstr "BIODATA Codes"
 
-#: apps/digitalization/models.py:264
+#: apps/digitalization/models.py:384
 msgid "User"
 msgstr "User"
 
-#: apps/digitalization/models.py:285 apps/digitalization/models.py:431
+#: apps/digitalization/models.py:405 apps/digitalization/models.py:561
 msgid "Priority Vouchers File"
 msgstr "Priority Vouchers File"
 
-#: apps/digitalization/models.py:286
+#: apps/digitalization/models.py:406
 msgid "Priority Vouchers Files"
 msgstr "Priority Vouchers Files"
 
-#: apps/digitalization/models.py:391
+#: apps/digitalization/models.py:519
 msgid "Other Catalog Numbers"
 msgstr "Other Catalog Numbers"
 
-#: apps/digitalization/models.py:394
+#: apps/digitalization/models.py:522
 msgid "Recorded by"
 msgstr "Recorded by"
 
-#: apps/digitalization/models.py:395
+#: apps/digitalization/models.py:523
 msgid "Record Number"
 msgstr "Record Number"
 
-#: apps/digitalization/models.py:396
+#: apps/digitalization/models.py:524
 msgid "Observations"
 msgstr "Observations"
 
-#: apps/digitalization/models.py:397 apps/digitalization/models.py:646
-#: apps/digitalization/models.py:668
+#: apps/digitalization/models.py:525 apps/digitalization/models.py:776
+#: apps/digitalization/models.py:798
 msgid "Species"
 msgstr "Species"
 
-#: apps/digitalization/models.py:399
+#: apps/digitalization/models.py:527
 msgid "Locality"
 msgstr "Locality"
 
-#: apps/digitalization/models.py:400
+#: apps/digitalization/models.py:528
 msgid "Altitude"
 msgstr "Altitude"
 
-#: apps/digitalization/models.py:401
+#: apps/digitalization/models.py:529
 msgid "Georeferenced Date"
 msgstr "Georeferenced Date"
 
-#: apps/digitalization/models.py:402
+#: apps/digitalization/models.py:530
 msgid "Latitude"
 msgstr "Latitude"
 
-#: apps/digitalization/models.py:403
+#: apps/digitalization/models.py:531
 msgid "Longitude"
 msgstr "Longitude"
 
-#: apps/digitalization/models.py:404
+#: apps/digitalization/models.py:532
 msgid "Identified by"
 msgstr "Identified by"
 
-#: apps/digitalization/models.py:405
+#: apps/digitalization/models.py:533
 msgid "Date Identified"
 msgstr "Date Identified"
 
-#: apps/digitalization/models.py:406
+#: apps/digitalization/models.py:534
 msgid "IIIF"
 msgstr ""
 
-#: apps/digitalization/models.py:407 apps/digitalization/models.py:442
+#: apps/digitalization/models.py:535 apps/digitalization/models.py:572
 #, python-format
 msgid "%d Times Smaller Public Image Scale"
 msgstr "%d Times Smaller Public Image Scale"
 
-#: apps/digitalization/models.py:409
+#: apps/digitalization/models.py:537
 msgid "Point"
 msgstr "Point"
 
-#: apps/digitalization/models.py:410
+#: apps/digitalization/models.py:538
 msgid "Public Latitude"
 msgstr "Public Latitude"
 
-#: apps/digitalization/models.py:411
+#: apps/digitalization/models.py:539
 msgid "Public Longitude"
 msgstr "Public Longitude"
 
-#: apps/digitalization/models.py:412
+#: apps/digitalization/models.py:540
 msgid "Public Point"
 msgstr "Public Point"
 
-#: apps/digitalization/models.py:417
+#: apps/digitalization/models.py:542
+msgid "Associated Sequences"
+msgstr ""
+
+#: apps/digitalization/models.py:547
 msgid "Voucher"
 msgstr "Voucher"
 
-#: apps/digitalization/models.py:418
+#: apps/digitalization/models.py:548
 msgid "Vouchers"
 msgstr "Vouchers"
 
-#: apps/digitalization/models.py:435 apps/digitalization/models.py:647
-#: apps/digitalization/models.py:670
+#: apps/digitalization/models.py:565 apps/digitalization/models.py:777
+#: apps/digitalization/models.py:800
 msgid "Image"
 msgstr "Image"
 
-#: apps/digitalization/models.py:436 apps/digitalization/models.py:438
+#: apps/digitalization/models.py:566 apps/digitalization/models.py:568
 #, python-format
 msgid "%d Times Smaller Image Scale"
 msgstr "%d Times Smaller Image Scale"
 
-#: apps/digitalization/models.py:440
+#: apps/digitalization/models.py:570
 msgid "Public Image"
 msgstr "Public Image"
 
-#: apps/digitalization/models.py:444
+#: apps/digitalization/models.py:574
 msgid "Raw Image"
 msgstr "Raw Image"
 
-#: apps/digitalization/models.py:446
+#: apps/digitalization/models.py:576
 msgid "Priority"
 msgstr "Priority"
 
-#: apps/digitalization/models.py:626
+#: apps/digitalization/models.py:756
 msgid "Verbatim Scientific Name"
 msgstr ""
 
-#: apps/digitalization/models.py:627
+#: apps/digitalization/models.py:757
 msgid "Rejected"
 msgstr ""
 
-#: apps/digitalization/models.py:635 apps/digitalization/models.py:650
+#: apps/digitalization/models.py:765 apps/digitalization/models.py:780
 msgid "Specimen"
 msgstr "Specimen"
 
-#: apps/digitalization/models.py:648
+#: apps/digitalization/models.py:778
 msgid "Thumbnail"
 msgstr "Thumbnail"
 
-#: apps/digitalization/models.py:649
+#: apps/digitalization/models.py:779
 msgid "Aspect Ratio"
 msgstr "Aspect Ratio"
 
-#: apps/digitalization/models.py:651
+#: apps/digitalization/models.py:781
 msgid "Taken by"
 msgstr "Taken by"
 
-#: apps/digitalization/models.py:654
+#: apps/digitalization/models.py:784
 msgid "Licence"
 msgstr "Licence"
 
-#: apps/digitalization/models.py:659
+#: apps/digitalization/models.py:789
 msgid "Upload by"
 msgstr "Upload by"
 
-#: apps/digitalization/models.py:660
+#: apps/digitalization/models.py:790
 msgid "Upload at"
 msgstr "Upload at"
 
-#: apps/digitalization/models.py:669
+#: apps/digitalization/models.py:799
 msgid "Banner"
 msgstr "Banner"
 
-#: apps/digitalization/models.py:671 apps/digitalization/models.py:680
+#: apps/digitalization/models.py:801 apps/digitalization/models.py:810
 msgid "Updated at"
 msgstr "Updated at"
 
-#: apps/digitalization/models.py:676
+#: apps/digitalization/models.py:806
 msgid "Geometry"
 msgstr "Geometry"
 
-#: apps/digitalization/models.py:683
+#: apps/digitalization/models.py:813
 msgid "Area"
 msgstr "Area"
 
-#: apps/digitalization/models.py:684
+#: apps/digitalization/models.py:814
 msgid "Areas"
 msgstr "Areas"
 
-#: apps/digitalization/models.py:688
+#: apps/digitalization/models.py:818
 msgid "MMA Code"
 msgstr "MMA Code"
 
-#: apps/digitalization/models.py:689
+#: apps/digitalization/models.py:819
 msgid "Designation Type"
 msgstr "Designation Type"
 
-#: apps/digitalization/models.py:690
+#: apps/digitalization/models.py:820
 msgid "Category"
 msgstr "Category"
 
-#: apps/digitalization/models.py:691
+#: apps/digitalization/models.py:821
 msgid "IUCN Management Category"
 msgstr "IUCN Management Category"
 
-#: apps/digitalization/models.py:696
+#: apps/digitalization/models.py:826
 msgid "Protected Areas"
 msgstr "Protected Areas"
 
-#: apps/digitalization/models.py:700
+#: apps/digitalization/models.py:830
 msgid "Access"
 msgstr "Access"
 
-#: apps/digitalization/models.py:703
+#: apps/digitalization/models.py:833
 msgid "Temporal Area"
 msgstr "Temporal Area"
 
-#: apps/digitalization/models.py:704
+#: apps/digitalization/models.py:834
 msgid "Temporal Areas"
 msgstr "Temporal Areas"
 
-#: apps/digitalization/models.py:708
+#: apps/digitalization/models.py:838
 msgid "Date"
 msgstr "Date"
 
-#: apps/digitalization/models.py:715
+#: apps/digitalization/models.py:845
 msgid "Found Images"
 msgstr "Found Images"
 
-#: apps/digitalization/models.py:716
+#: apps/digitalization/models.py:846
 msgid "Processed Images"
 msgstr "Processed Images"
 
-#: apps/digitalization/models.py:717
+#: apps/digitalization/models.py:847
 msgid "Failed Images"
 msgstr "Failed Images"
 
-#: apps/digitalization/models.py:721
+#: apps/digitalization/models.py:851
 msgid "Scheduled"
 msgstr "Scheduled"
 
-#: apps/digitalization/models.py:724
+#: apps/digitalization/models.py:854
 msgid "Postprocessing Log"
 msgstr "Postprocessing Log"
 
-#: apps/digitalization/models.py:725
+#: apps/digitalization/models.py:855
 msgid "Postprocessing Logs"
 msgstr "Postprocessing Logs"

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-07-17 13:11-0400\n"
+"POT-Creation-Date: 2026-11-28 22:24-0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -22,71 +22,86 @@ msgstr ""
 msgid "(Add new reference)"
 msgstr "(Add new reference)"
 
-#: apps/catalog/forms.py:116
+#: apps/catalog/forms.py:28
+#, python-format
+msgid "A %(model)s named \"%(name)s\" already exists."
+msgstr ""
+
+#: apps/catalog/forms.py:132
 msgid "Type"
 msgstr "Type"
 
-#: apps/catalog/forms.py:117
+#: apps/catalog/forms.py:133
 msgid "Modelo"
 msgstr "Modelo"
 
-#: apps/catalog/forms.py:118
+#: apps/catalog/forms.py:134
 msgid "Description"
 msgstr "Description"
 
-#: apps/catalog/forms.py:119
+#: apps/catalog/forms.py:135
 msgid "Note"
 msgstr "Note"
 
-#: apps/catalog/forms.py:135 apps/catalog/models.py:1329
+#: apps/catalog/forms.py:151 apps/catalog/models.py:1336
 msgid "Basionym"
 msgstr "Basionym"
 
-#: apps/catalog/forms.py:145 apps/catalog/models.py:1610
-#: apps/catalog/views.py:672
+#: apps/catalog/forms.py:161 apps/catalog/models.py:1617
+#: apps/catalog/views.py:691
 msgid "Synonyms"
 msgstr "Synonyms"
 
-#: apps/catalog/forms.py:227
+#: apps/catalog/forms.py:243
 msgid "Genus is required"
 msgstr "Genus is required"
 
-#: apps/catalog/forms.py:233
+#: apps/catalog/forms.py:249
 msgid "Epithet is required"
 msgstr "Epithet is required"
 
-#: apps/catalog/forms.py:246
+#: apps/catalog/forms.py:262
 msgid "Subspecies authorship is required"
 msgstr "Subspecies authorship is required"
 
-#: apps/catalog/forms.py:260
+#: apps/catalog/forms.py:276
 msgid "Variety authorship is required"
 msgstr "Variety authorship is required"
 
-#: apps/catalog/forms.py:275
+#: apps/catalog/forms.py:291
 msgid "Form authorship is required"
 msgstr "Form authorship is required"
 
-#: apps/catalog/forms.py:325 apps/catalog/models.py:265
-#: apps/catalog/models.py:746 apps/catalog/models.py:793
-#: apps/catalog/models.py:842 apps/catalog/models.py:891
-#: apps/catalog/models.py:940 apps/catalog/models.py:1013
-#: apps/catalog/models.py:1244 apps/catalog/views.py:251
-#: apps/catalog/views.py:298 apps/catalog/views.py:344
-#: apps/catalog/views.py:391 apps/catalog/views.py:438
-#: apps/catalog/views.py:781
+#: apps/catalog/forms.py:333 apps/catalog/forms.py:423
+#, python-format
+msgid "The scientific name \"%(name)s\" already exists as a Species."
+msgstr ""
+
+#: apps/catalog/forms.py:340 apps/catalog/forms.py:430
+#, python-format
+msgid "The scientific name \"%(name)s\" already exists as a Synonymy."
+msgstr ""
+
+#: apps/catalog/forms.py:447 apps/catalog/models.py:265
+#: apps/catalog/models.py:749 apps/catalog/models.py:796
+#: apps/catalog/models.py:845 apps/catalog/models.py:894
+#: apps/catalog/models.py:943 apps/catalog/models.py:1019
+#: apps/catalog/models.py:1251 apps/catalog/views.py:258
+#: apps/catalog/views.py:305 apps/catalog/views.py:351
+#: apps/catalog/views.py:398 apps/catalog/views.py:445
+#: apps/catalog/views.py:800
 msgid "Name"
 msgstr "Name"
 
-#: apps/catalog/forms.py:326 apps/catalog/models.py:1245
+#: apps/catalog/forms.py:448 apps/catalog/models.py:1252
 msgid "Language"
 msgstr "Language"
 
-#: apps/catalog/forms.py:374
+#: apps/catalog/forms.py:496
 msgid "Delete author"
 msgstr "Delete author"
 
-#: apps/catalog/forms.py:401 apps/catalog/models.py:555
+#: apps/catalog/forms.py:523 apps/catalog/models.py:555
 msgid "Author"
 msgstr "Author"
 
@@ -102,7 +117,7 @@ msgstr "Updated at"
 msgid "Created by"
 msgstr "Created by"
 
-#: apps/catalog/models.py:315 apps/catalog/models.py:1315
+#: apps/catalog/models.py:315 apps/catalog/models.py:1322
 msgid "Origin"
 msgstr "Origin"
 
@@ -110,7 +125,7 @@ msgstr "Origin"
 msgid "Origins"
 msgstr "Origins"
 
-#: apps/catalog/models.py:337 apps/catalog/models.py:1314
+#: apps/catalog/models.py:337 apps/catalog/models.py:1321
 msgid "Cycle"
 msgstr "Cycle"
 
@@ -139,7 +154,7 @@ msgid "Habits"
 msgstr "Habits"
 
 #: apps/catalog/models.py:427 apps/catalog/models.py:428
-#: apps/catalog/models.py:1112
+#: apps/catalog/models.py:1118
 msgid "Taxon Rank"
 msgstr "Taxon Rank"
 
@@ -160,11 +175,11 @@ msgstr "Geometry"
 msgid "Region"
 msgstr "Region"
 
-#: apps/catalog/models.py:490 apps/catalog/models.py:1320
+#: apps/catalog/models.py:490 apps/catalog/models.py:1327
 msgid "Regions"
 msgstr "Regions"
 
-#: apps/catalog/models.py:537 apps/catalog/models.py:1323
+#: apps/catalog/models.py:537 apps/catalog/models.py:1330
 msgid "State of Conservation"
 msgstr "State of Conservation"
 
@@ -212,215 +227,201 @@ msgstr "Year"
 msgid "References"
 msgstr "References"
 
-#: apps/catalog/models.py:783 apps/catalog/models.py:794
-#: apps/catalog/views.py:252
+#: apps/catalog/models.py:604
+#, fuzzy
+#| msgid "Delete author"
+msgid "Deleted"
+msgstr "Delete author"
+
+#: apps/catalog/models.py:786 apps/catalog/models.py:797
+#: apps/catalog/views.py:259
 msgid "Kingdom"
 msgstr "Kingdom"
 
-#: apps/catalog/models.py:784
+#: apps/catalog/models.py:787
 msgid "Kingdoms"
 msgstr "Kingdoms"
 
-#: apps/catalog/models.py:832 apps/catalog/models.py:843
-#: apps/catalog/views.py:249 apps/catalog/views.py:276
-#: apps/catalog/views.py:284 apps/catalog/views.py:299
+#: apps/catalog/models.py:835 apps/catalog/models.py:846
+#: apps/catalog/views.py:256 apps/catalog/views.py:283
+#: apps/catalog/views.py:291 apps/catalog/views.py:306
 msgid "Division"
 msgstr "Division"
 
-#: apps/catalog/models.py:833
+#: apps/catalog/models.py:836
 msgid "Divisions"
 msgstr "Divisions"
 
-#: apps/catalog/models.py:881 apps/catalog/views.py:296
-#: apps/catalog/views.py:323 apps/catalog/views.py:331
-#: apps/catalog/views.py:346
+#: apps/catalog/models.py:884 apps/catalog/views.py:303
+#: apps/catalog/views.py:330 apps/catalog/views.py:338
+#: apps/catalog/views.py:353
 msgid "Class"
 msgstr "Class"
 
-#: apps/catalog/models.py:882
+#: apps/catalog/models.py:885
 msgid "Classes"
 msgstr "Classes"
 
-#: apps/catalog/models.py:892
+#: apps/catalog/models.py:895
 msgid "Class Name"
 msgstr "Class Name"
 
-#: apps/catalog/models.py:930 apps/catalog/models.py:942
-#: apps/catalog/views.py:343 apps/catalog/views.py:370
-#: apps/catalog/views.py:378 apps/catalog/views.py:393
+#: apps/catalog/models.py:933 apps/catalog/models.py:945
+#: apps/catalog/views.py:350 apps/catalog/views.py:377
+#: apps/catalog/views.py:385 apps/catalog/views.py:400
 msgid "Order"
 msgstr "Order"
 
-#: apps/catalog/models.py:931
+#: apps/catalog/models.py:934
 msgid "Orders"
 msgstr "Orders"
 
-#: apps/catalog/models.py:1003 apps/catalog/models.py:1014
-#: apps/catalog/views.py:390 apps/catalog/views.py:417
-#: apps/catalog/views.py:425 apps/catalog/views.py:440
+#: apps/catalog/models.py:1009 apps/catalog/models.py:1020
+#: apps/catalog/views.py:397 apps/catalog/views.py:424
+#: apps/catalog/views.py:432 apps/catalog/views.py:447
 msgid "Family"
 msgstr "Family"
 
-#: apps/catalog/models.py:1004
+#: apps/catalog/models.py:1010
 msgid "Families"
 msgstr "Families"
 
-#: apps/catalog/models.py:1081 apps/catalog/models.py:1096
-#: apps/catalog/models.py:1305 apps/catalog/models.py:1306
-#: apps/catalog/views.py:437 apps/catalog/views.py:464
-#: apps/catalog/views.py:472
+#: apps/catalog/models.py:1087 apps/catalog/models.py:1102
+#: apps/catalog/models.py:1312 apps/catalog/models.py:1313
+#: apps/catalog/views.py:444 apps/catalog/views.py:471
+#: apps/catalog/views.py:479
 msgid "Genus"
 msgstr "Genus"
 
-#: apps/catalog/models.py:1082
+#: apps/catalog/models.py:1088
 msgid "Genera"
 msgstr "Genera"
 
-#: apps/catalog/models.py:1087
+#: apps/catalog/models.py:1093
 msgid "Scientific Name"
 msgstr "Scientific Name"
 
-#: apps/catalog/models.py:1089
+#: apps/catalog/models.py:1095
 msgid "Scientific Name Database"
 msgstr "Scientific Name Database"
 
-#: apps/catalog/models.py:1093 apps/catalog/views.py:673
+#: apps/catalog/models.py:1099 apps/catalog/views.py:692
 msgid "Complete Scientific Name"
 msgstr "Complete Scientific Name"
 
-#: apps/catalog/models.py:1098
+#: apps/catalog/models.py:1104
 msgid "Specific Epithet"
 msgstr "Specific Epithet"
 
-#: apps/catalog/models.py:1102
+#: apps/catalog/models.py:1108
 msgid "Scientific Name Authorship"
 msgstr "Scientific Name Authorship"
 
-#: apps/catalog/models.py:1105
+#: apps/catalog/models.py:1111
 msgid "Subspecies"
 msgstr "Subspecies"
 
-#: apps/catalog/models.py:1106
+#: apps/catalog/models.py:1112
 msgid "Subspecies Authorship"
 msgstr "Subspecies Authorship"
 
-#: apps/catalog/models.py:1107
+#: apps/catalog/models.py:1113
 msgid "Variety"
 msgstr "Variety"
 
-#: apps/catalog/models.py:1108
+#: apps/catalog/models.py:1114
 msgid "Variety Authorship"
 msgstr "Variety Authorship"
 
-#: apps/catalog/models.py:1109
+#: apps/catalog/models.py:1115
 msgctxt "taxonomic"
 msgid "Form"
 msgstr "Form"
 
-#: apps/catalog/models.py:1110
+#: apps/catalog/models.py:1116
 msgid "Form Authorship"
 msgstr "Form Authorship"
 
-#: apps/catalog/models.py:1225
-msgctxt "taxonomic"
-msgid "form"
-msgstr "form"
-
-#: apps/catalog/models.py:1227
-msgctxt "taxonomic"
-msgid "variety"
-msgstr "variety"
-
-#: apps/catalog/models.py:1229
-msgctxt "taxonomic"
-msgid "subspecies"
-msgstr "subspecies"
-
-#: apps/catalog/models.py:1231
-msgctxt "taxonomic"
-msgid "species"
-msgstr "species"
-
-#: apps/catalog/models.py:1278 apps/catalog/views.py:780
-#: apps/catalog/views.py:807 apps/catalog/views.py:821
+#: apps/catalog/models.py:1285 apps/catalog/views.py:799
+#: apps/catalog/views.py:826 apps/catalog/views.py:840
 msgid "Common Name"
 msgstr "Common Name"
 
-#: apps/catalog/models.py:1279
+#: apps/catalog/models.py:1286
 msgid "Common Names"
 msgstr "Common Names"
 
-#: apps/catalog/models.py:1304
+#: apps/catalog/models.py:1311
 msgid "ID Taxa"
 msgstr "ID Taxa"
 
-#: apps/catalog/models.py:1307
+#: apps/catalog/models.py:1314
 msgid "Common names"
 msgstr "Common names"
 
-#: apps/catalog/models.py:1308
+#: apps/catalog/models.py:1315
 msgid "In Argentina"
 msgstr "In Argentina"
 
-#: apps/catalog/models.py:1309
+#: apps/catalog/models.py:1316
 msgid "In Bolivia"
 msgstr "In Bolivia"
 
-#: apps/catalog/models.py:1310
+#: apps/catalog/models.py:1317
 msgid "In Peru"
 msgstr "In Peru"
 
-#: apps/catalog/models.py:1311
+#: apps/catalog/models.py:1318
 msgid "Habit"
 msgstr "Habit"
 
-#: apps/catalog/models.py:1312
+#: apps/catalog/models.py:1319
 msgid "Life Form"
 msgstr "Life Form"
 
-#: apps/catalog/models.py:1316
+#: apps/catalog/models.py:1323
 msgid "Minimum Height"
 msgstr "Minimum Height"
 
-#: apps/catalog/models.py:1317
+#: apps/catalog/models.py:1324
 msgid "Maximum Height"
 msgstr "Maximum Height"
 
-#: apps/catalog/models.py:1318
+#: apps/catalog/models.py:1325
 msgid "Notes"
 msgstr "Notes"
 
-#: apps/catalog/models.py:1319
+#: apps/catalog/models.py:1326
 msgid "Type ID"
 msgstr "Type ID"
 
-#: apps/catalog/models.py:1321
+#: apps/catalog/models.py:1328
 msgid "MMA ID"
 msgstr "MMA ID"
 
-#: apps/catalog/models.py:1322
+#: apps/catalog/models.py:1329
 msgid "ID of the species platform of the MMA"
 msgstr "ID of the species platform of the MMA"
 
-#: apps/catalog/models.py:1324
+#: apps/catalog/models.py:1331
 msgid "Determined?"
 msgstr "Determined?"
 
-#: apps/catalog/models.py:1325
+#: apps/catalog/models.py:1332
 msgid "ID Taxa of Origin"
 msgstr "ID Taxa of Origin"
 
-#: apps/catalog/models.py:1497 apps/catalog/models.py:1510
-#: apps/catalog/views.py:675 apps/catalog/views.py:783
+#: apps/catalog/models.py:1504 apps/catalog/models.py:1517
+#: apps/catalog/views.py:694 apps/catalog/views.py:802
 msgid "Species"
 msgstr "Species"
 
-#: apps/catalog/models.py:1498
+#: apps/catalog/models.py:1505
 msgctxt "plural"
 msgid "Species"
 msgstr "Species"
 
-#: apps/catalog/models.py:1609
+#: apps/catalog/models.py:1616
 msgid "Synonym"
 msgstr "Synonym"
 
@@ -428,6 +429,22 @@ msgstr "Synonym"
 msgid " or "
 msgstr " or "
 
-#: apps/catalog/views.py:699 apps/catalog/views.py:707
+#: apps/catalog/views.py:718 apps/catalog/views.py:726
 msgid "Synonymy"
 msgstr "Synonymy"
+
+#~ msgctxt "taxonomic"
+#~ msgid "form"
+#~ msgstr "form"
+
+#~ msgctxt "taxonomic"
+#~ msgid "variety"
+#~ msgstr "variety"
+
+#~ msgctxt "taxonomic"
+#~ msgid "subspecies"
+#~ msgstr "subspecies"
+
+#~ msgctxt "taxonomic"
+#~ msgid "species"
+#~ msgstr "species"

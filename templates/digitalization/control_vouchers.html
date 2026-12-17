@@ -117,17 +117,28 @@
                         targets: 9,
                         data: 'id',
                         orderable: false,
-                        render: (data) => {
+                        render: (data, type, row) => {
                             const url = "{% url 'update_voucher' voucher_id=0 %}".replace(
                                 "0", data
                             );
+                            const markUrl = "{% url 'mark_curatorship' voucher_id=0 %}".replace(
+                                "0", data
+                            );
                             const editMsg = "{% translate 'Edit' %}"
+                            const markCuratorship = "{% translate 'Mark in Curatorship' %}"
+                            const digitized = row.occurrence_id.voucher_state === 7;
                             return `
-                            <div width="10%">
+                            <div width="20%">
                                 <a href="${url}" style="white-space: nowrap;">
                                     <i class="fas fa-fw fa-edit text-primary"></i>
                                     ${editMsg}
                                 </a>
+                                ${digitized ? `
+                                <a href="${markUrl}" style="white-space: nowrap;">
+                                    <i class="fa-solid fa-bullseye text-primary"></i>
+                                    ${markCuratorship}
+                                </a>
+                                ` : ''}
                             </div>
                             `;
                         }

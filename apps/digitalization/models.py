@@ -574,6 +574,7 @@ class VoucherImported(Voucher):
     image_raw = models.ImageField(verbose_name=_("Raw Image"), storage=GlacierPrivateMediaStorage(), blank=True,
                                   null=True)
     priority = models.IntegerField(verbose_name=_("Priority"), blank=True, null=True, default=3)
+    processed = models.BooleanField(verbose_name=_("Processed"), default=False)
 
 
     def generate_etiquette(self):

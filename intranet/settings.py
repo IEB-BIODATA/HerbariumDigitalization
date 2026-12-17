@@ -214,6 +214,7 @@ CELERY_TASK_TIME_LIMIT = 24 * 60 * 60
 CELERY_BROKER_URL = os.environ.get("CELERY_BROKER_URL")
 CELERY_RESULT_BACKEND = os.environ.get("CELERY_RESULT_BACKEND")
 CELERY_TIMEZONE = TIME_ZONE
+CELERY_WORKER_HIJACK_ROOT_LOGGER = False
 
 CELERY_BEAT_SCHEDULE = {
     'daily_postprocessing': {
@@ -314,12 +315,20 @@ LEAFLET_CONFIG = {
 
 LOGGING = {
     'version': 1,
-    'disable_existing_loggers': True,
+    'disable_existing_loggers': False,
+    'filters': {
+        'project_level': {
+            '()': 'intranet.log_filters.ProjectLevelFilter',
+            'project_level': 'DEBUG' if DEBUG else 'INFO',
+            'others_level': 'WARNING',
+        },
+    },
     'handlers': {
         'console': {
-            'level': 'DEBUG' if DEBUG else 'INFO',
+            'level': 'DEBUG',
             'class': 'logging.StreamHandler',
             'formatter': 'gunicorn',
+            'filters': ['project_level'],
         },
     },
     'formatters': {
@@ -331,5 +340,9 @@ LOGGING = {
     'root': {
         'handlers': ['console'],
         'level': 'DEBUG',
+    },
+    'loggers': {
+        'django': {'handlers': [], 'level': 'NOTSET', 'propagate': True},
+        'django.server': {'handlers': [], 'level': 'NOTSET', 'propagate': True},
     },
 }

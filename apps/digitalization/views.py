@@ -982,6 +982,17 @@ def update_voucher(request, voucher_id):
 
 
 @login_required
+def mark_curatorship(request, voucher_id):
+    logging.info(f"Marking {voucher_id} in curatorship")
+    voucher = VoucherImported.objects.get(id=voucher_id)
+    logging.debug(f"Code: {voucher.biodata_code.code}. Scientific name: {voucher.scientific_name}")
+    voucher.biodata_code.voucher_state = 6
+    voucher.biodata_code.save()
+    VouchersView.refresh_view()
+    return redirect('control_vouchers')
+
+
+@login_required
 def postprocessing_log(request) -> HttpResponse:
     return render(request, 'digitalization/postprocessing_log.html')
 
