@@ -287,6 +287,10 @@ def scheduled_postprocess(input_folder: str, temp_folder: str, log_folder: str):
                                         resized_image = change_image_resolution(image, scale_percent)
                                         #voucher.upload_scaled_image(resized_image, scale_percent)
                                         voucher.upload_scaled_image(resized_image, scale_percent, public=True)
+                                #Add voucher_sate
+                                voucher.biodata_code.voucher_state = 7
+                                voucher.biodata_code.save()
+                                process_logger.info("Image saved!")
                                 voucher.save()
                                 done = True #etiquette_picture(voucher.id, logger=process_logger)
                             else:
@@ -516,6 +520,9 @@ def process_pending_vouchers(self, pending_vouchers: List[str], user: int) -> st
                     resized_image = change_image_resolution(image, scale_percent)
                     #voucher_imported.upload_scaled_image(resized_image, scale_percent)
                     voucher_imported.upload_scaled_image(resized_image, scale_percent, public=True)
+                #Add voucher_sate
+                voucher_imported.biodata_code.voucher_state = 7
+                voucher_imported.biodata_code.save()
                 voucher_imported.save()
                 self.update_state(state='PROGRESS', meta={
                     "step": i, "total": total, "logs": logger[0].get_logs()

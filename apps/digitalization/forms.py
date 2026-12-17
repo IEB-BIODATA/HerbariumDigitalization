@@ -80,7 +80,7 @@ class VoucherImportedForm(forms.ModelForm):
             'date_identified',
             'organism_remarks',
             'priority',
-            'image_resized_60',
+            'image_public_resized_60',
             'associated_sequences',
             'decimal_latitude',
             'decimal_longitude',   
