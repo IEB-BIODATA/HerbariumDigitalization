@@ -24,7 +24,7 @@ def request_download(params: Dict[str, List[str]], request_user: int):
     activate(lang)
     species_queryset = filter_query_set(Species.objects.all(), query_params)
     species_queryset = species_queryset.filter(
-        filter_by_geo(query_params, "voucherimported__point__within")
+        filter_by_geo(query_params, "voucher__")
     ).distinct()
     species_list = [
         (
@@ -38,7 +38,7 @@ def request_download(params: Dict[str, List[str]], request_user: int):
     if not species_filter:
         synonyms_queryset = filter_query_set(Synonymy.objects.all(), query_params)
         synonyms_queryset = synonyms_queryset.filter(
-            filter_by_geo(query_params, "species__voucherimported__point__within")
+            filter_by_geo(query_params, "species__voucher__")
         ).distinct()
         synonyms_list = [
             (

@@ -41,6 +41,18 @@ GEOM_TYPE = {
 }
 
 
+def public_point_within(voucher_prefix: str, geometry: Any) -> Q:
+    """
+    Filter by location, using the public point (never the exact one) on CITES vouchers.
+    `voucher_prefix` is the lookup path to Voucher, e.g. "species__voucher__".
+    """
+    cites = f"{voucher_prefix}voucherimported__vouchercites"
+    return (
+            Q(**{f"{cites}__isnull": True, f"{voucher_prefix}point__within": geometry}) |
+            Q(**{f"{cites}__point_public__within": geometry})
+    )
+
+
 class CatalogQuerySet(models.QuerySet, ABC):
 
     @abstractmethod

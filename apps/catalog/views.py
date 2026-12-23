@@ -13,6 +13,7 @@ from django import forms
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.models import User
 from django.core.exceptions import FieldDoesNotExist
+from django.db import transaction
 from django.db.models import Q
 from django.http import HttpResponse, JsonResponse, HttpRequest, HttpResponseServerError, HttpResponseRedirect
 from django.shortcuts import render, redirect, get_object_or_404
@@ -30,6 +31,7 @@ from .models import Species, CatalogView, SynonymyView, RegionDistributionView, 
 from .serializers import DivisionSerializer, ClassSerializer, OrderSerializer, FamilySerializer, GenusSerializer, \
     CatalogViewSerializer, SpeciesSerializer, SynonymsSerializer, BinnacleSerializer, CommonNameSerializer
 from .utils import get_children
+from ..digitalization.models import promote_cites_vouchers
 from ..digitalization.storage_backends import PrivateMediaStorage
 
 MANY_RELATIONS = [
@@ -171,7 +173,8 @@ def __update_catalog__(
                 for identifier in request.POST.getlist("references"):
                     logging.info(identifier)
                     new_model.references.add(References.objects.get(id=identifier))
-            new_model.save(user=request.user)
+            with transaction.atomic():
+                new_model.save(user=request.user)
             CatalogView.refresh_view()
             FinderView.refresh_view()
             SynonymyView.refresh_view()
@@ -633,6 +636,7 @@ def merge_taxa(request, taxa_1: int, taxa_2: int) -> HttpResponse:
                 voucher.save()
                 #logging.info(f"Re-generating etiquette for {voucher.voucherimported.biodata_code.code}")
                 #voucher.voucherimported.generate_etiquette()
+            promote_cites_vouchers(species_2)
             Binnacle.delete_entry(species_1, request.user)
             CatalogView.refresh_view()
             FinderView.refresh_view()
@@ -660,6 +664,7 @@ def merge_taxa(request, taxa_1: int, taxa_2: int) -> HttpResponse:
         form.initial["in_argentina"] = species_1.in_argentina or species_2.in_argentina
         form.initial["in_bolivia"] = species_1.in_bolivia or species_2.in_bolivia
         form.initial["in_peru"] = species_1.in_peru or species_2.in_peru
+        form.initial["cites"] = species_1.cites or species_2.cites
         if species_1.determined:
             form.initial["determined"] = True
         if species_2.id_mma is None and species_1.id_mma is None:

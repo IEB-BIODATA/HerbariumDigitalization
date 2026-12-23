@@ -13,6 +13,7 @@ from rest_framework.request import Request
 
 from apps.catalog.models import ATTRIBUTES, TAXONOMIC_RANK, CatalogQuerySet, TaxonomicModel, Synonymy
 from apps.digitalization.models import Area
+from intranet.utils import public_point_within
 
 
 def exclude_deleted(queryset: QuerySet) -> QuerySet:
@@ -59,13 +60,13 @@ def filter_query_set(queryset: CatalogQuerySet, query_params: QueryDict) -> Cata
     return queryset
 
 
-def filter_by_geo(query_params: QueryDict, point_query_name: str) -> Q:
+def filter_by_geo(query_params: QueryDict, voucher_prefix: str) -> Q:
     query = Q()
     for area in query_params.getlist("area", None):
         areas_model = Area.objects.get(pk=area)
-        query = query | Q(**{point_query_name: areas_model.geometry})
+        query = query | public_point_within(voucher_prefix, areas_model.geometry)
     for geometry in query_params.getlist("geometry", None):
-        query = query | Q(**{point_query_name: geometry})
+        query = query | public_point_within(voucher_prefix, geometry)
     return query
 
 

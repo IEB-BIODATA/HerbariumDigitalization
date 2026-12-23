@@ -20,9 +20,9 @@ from django.contrib.gis.db.models import GeometryField
 from django.contrib.gis.geos import GEOSGeometry
 from django.core.exceptions import ObjectDoesNotExist
 from django.core.files.base import ContentFile, File
-from django.db import connection
+from django.db import connection, transaction
 from django.db.models import Q
-from django.db.models.signals import post_delete, pre_save
+from django.db.models.signals import post_delete, post_save, pre_save
 from django.dispatch import receiver
 from django.forms import CharField
 from django.utils.translation import gettext_lazy as _
@@ -37,7 +37,7 @@ from apps.catalog.models import Species, TAXONOMIC_RANK, RANK_MODELS, get_fuzzy_
 from apps.metadata.models import EML, Licence
 import dwca.terms as dwc
 import dwca.classes as dwc_classes
-from intranet.utils import CatalogQuerySet
+from intranet.utils import CatalogQuerySet, public_point_within
 from .storage_backends import PublicMediaStorage, PrivateMediaStorage, GlacierPrivateMediaStorage, IAPrivateMediaStorage
 from .validators import validate_file_size
 
@@ -443,7 +443,9 @@ class VoucherImportedQuerySet(CatalogQuerySet):
     def filter_geometry(self, geometries: List[str]) -> CatalogQuerySet:
         queryset = self
         for geometry in geometries:
-            queryset = self.filter(point__within=geometry).distinct()
+            queryset = self.filter(
+                pk__in=Voucher.objects.filter(public_point_within("", geometry)).values("pk")
+            ).distinct()
         logging.debug(f"Voucher Imported: geometry and got {queryset}")
         return queryset
 
@@ -482,17 +484,17 @@ class VoucherImportedQuerySet(CatalogQuerySet):
                     str(obj.catalog_number),
                     obj.record_number,
                     [obj.recorded_by],
-                    obj.organism_remarks,
+                    obj.get_organism_remarks(),
                     [obj.other_catalog_numbers],
                     [obj.identified_by],
                     str(obj.verbatim_elevation),
-                    obj.decimal_latitude,
-                    obj.decimal_longitude,
+                    obj.get_decimal_latitude(),
+                    obj.get_decimal_longitude(),
                     "WGS84",
                     "Sudamérica",
                     "Chile",
                     "CL",
-                    obj.locality,
+                    obj.get_locality(),
                     None if obj.georeferenced_date is None else datetime.combine(obj.georeferenced_date, datetime.min.time()),
                     None if obj.date_identified is None else datetime(year=obj.date_identified, month=1, day=1),
                     [type_status.get_type_display() for type_status in obj.typestatus_set.all()],
@@ -553,14 +555,29 @@ class Voucher(models.Model):
         public_point = integer + min_round / 60
         return public_point
 
+    def get_cites(self) -> VoucherCITES | None:
+        try:
+            return self.voucherimported.vouchercites
+        except ObjectDoesNotExist:
+            return None
+
     def get_decimal_latitude(self):
-        return self.decimal_latitude
+        cites = self.get_cites()
+        return self.decimal_latitude if cites is None else cites.decimal_latitude_public
 
     def get_decimal_longitude(self):
-        return self.decimal_longitude
+        cites = self.get_cites()
+        return self.decimal_longitude if cites is None else cites.decimal_longitude_public
 
     def get_point(self):
-        return self.point
+        cites = self.get_cites()
+        return self.point if cites is None else cites.point_public
+
+    def get_locality(self):
+        return self.locality if self.get_cites() is None else None
+
+    def get_organism_remarks(self):
+        return self.organism_remarks if self.get_cites() is None else None
 
 
 class VoucherImported(Voucher):
@@ -578,6 +595,11 @@ class VoucherImported(Voucher):
     priority = models.IntegerField(verbose_name=_("Priority"), blank=True, null=True, default=3)
     processed = models.BooleanField(verbose_name=_("Processed"), default=False)
 
+    def get_cites(self) -> VoucherCITES | None:
+        try:
+            return self.vouchercites
+        except ObjectDoesNotExist:
+            return None
 
     def generate_etiquette(self):
         if self.biodata_code.voucher_state == 7:
@@ -678,7 +700,7 @@ class VoucherImported(Voucher):
             logger: logging.Logger = None
     ) -> VoucherImported:
         if species is None:
-            species = Species.objects.firter(scientific_name_db=row["scientific_name"].upper().strip()).first()
+            species = Species.objects.filter(scientific_name_db=row["scientific_name"].upper().strip()).first()
         if biodata_code is None:
             biodata_code = BiodataCode.objects.filter(
                 code="{}:{}:{:07d}".format(
@@ -706,24 +728,15 @@ class VoucherImported(Voucher):
         )
 
         point = None
-        point_public = None
-        decimal_latitude_public = None
-        decimal_longitude_public = None
 
         if row['decimal_latitude'] and row['decimal_longitude']:
             point = GEOSGeometry(
                 f"POINT({row['decimal_longitude']} {row['decimal_latitude']})",
                 srid=4326
             )
-            if not np.isnan(row['decimal_latitude']) and not np.isnan(row['decimal_longitude']):
-                decimal_latitude_public = Voucher.public_point(row['decimal_latitude'])
-                decimal_longitude_public = Voucher.public_point(row['decimal_longitude'])
-                point_public = GEOSGeometry(
-                    f"POINT({decimal_longitude_public} {decimal_latitude_public})",
-                    srid=4326
-                )
 
-        return VoucherImported(
+        voucher_model = VoucherCITES if species is not None and species.cites else VoucherImported
+        return voucher_model(
             vouchers_file=priority_file,
             biodata_code=biodata_code,
             herbarium=priority_file.herbarium,
@@ -747,9 +760,6 @@ class VoucherImported(Voucher):
             identified_by=__validate_attribute__(row, "identified_by", lambda x: x),
             date_identified=__validate_attribute__(row, "date_identified", lambda x: x),
             point=point,
-            decimal_latitude_public=decimal_latitude_public,
-            decimal_longitude_public=decimal_longitude_public,
-            point_public=point_public,
             priority=1 if "priority" not in row.keys() else row["priority"]
         )
 
@@ -768,15 +778,63 @@ class VoucherCITES(VoucherImported):
     image_private_resized_60 = models.ImageField(verbose_name=_("%d Times Smaller Private Image Scale") % 60,
                                                  storage=IAPrivateMediaStorage(), blank=True, null=True)
 
-    def get_decimal_latitude(self):
-        return self.decimal_latitude_public
+    def get_cites(self) -> VoucherCITES:
+        return self
 
-    def get_decimal_longitude(self):
-        return self.decimal_longitude_public
+    def set_public_coordinates(self) -> None:
+        latitude, longitude = self.decimal_latitude, self.decimal_longitude
+        if latitude is None or longitude is None or math.isnan(latitude) or math.isnan(longitude):
+            self.decimal_latitude_public = None
+            self.decimal_longitude_public = None
+            self.point_public = None
+            return
+        self.decimal_latitude_public = self.public_point(latitude)
+        self.decimal_longitude_public = self.public_point(longitude)
+        self.point_public = GEOSGeometry(
+            f"POINT({self.decimal_longitude_public} {self.decimal_latitude_public})",
+            srid=4326
+        )
 
-    def get_point(self):
-        return self.point_public
+    def save(self, **kwargs):
+        self.set_public_coordinates()
+        return super().save(**kwargs)
 
+    def upload_private_scaled_image(self, image: Union[File, BinaryIO], scale: int):
+        self.__upload_image__(image, f"_private_resized_{scale}.jpg", f"image_private_resized_{scale}")
+        self.save()
+        return
+
+    @classmethod
+    def sync(cls, voucher: VoucherImported) -> None:
+        """
+        Create the CITES record of an existing voucher, or refresh its public coordinates.
+        """
+        cites = cls.objects.filter(pk=voucher.pk).first()
+        is_new = cites is None
+        if is_new:
+            cites = cls(voucherimported_ptr=voucher)
+        cites.decimal_latitude = voucher.decimal_latitude
+        cites.decimal_longitude = voucher.decimal_longitude
+        cites.set_public_coordinates()
+        # raw=True writes only the child table; save() would overwrite the parent columns
+        cites.save_base(raw=True, force_insert=is_new)
+        if is_new and voucher.image_public:
+            voucher_id = voucher.pk
+            transaction.on_commit(
+                lambda: celery.current_app.send_task('etiquette_picture', (voucher_id,)),
+                robust=True
+            )
+        return
+
+
+def promote_cites_vouchers(species: Species) -> int:
+    if not species.cites:
+        return 0
+    pending = VoucherImported.objects.filter(scientific_name=species, vouchercites__isnull=True)
+    with transaction.atomic():
+        for voucher in pending:
+            VoucherCITES.sync(voucher)
+    return len(pending)
 
 
 class TypeStatus(models.Model):
@@ -887,6 +945,12 @@ def auto_delete_file_on_delete_PriorityVouchersFile(sender, instance, **kwargs):
 def auto_delete_file_on_delete_ColorProfileFile(sender, instance, **kwargs):
     if instance.file:
         instance.file.delete(save=False)
+
+
+@receiver(post_save, sender=Species)
+def promote_vouchers_on_species_save(sender, instance, raw=False, **kwargs):
+    if not raw:
+        promote_cites_vouchers(instance)
 
 
 @receiver(pre_save, sender=Voucher)

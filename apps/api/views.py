@@ -29,7 +29,7 @@ from apps.catalog.models import Species, Synonymy, Family, Division, ClassName, 
     SpeciesQuerySet, TaxonomicQuerySet, DownloadSearchRegistration, FORMAT_CHOICES
 from apps.datavis.models import DataVisualization
 from apps.digitalization.models import VoucherImported, BannerImage, Voucher, VoucherRepatriated, TYPIFICATION
-from intranet.utils import get_geometry_post
+from intranet.utils import get_geometry_post, public_point_within
 from .serializers import SpeciesFinderSerializer, \
     SynonymyFinderSerializer, DivisionSerializer, ClassSerializer, OrderSerializer, \
     FamilySerializer, DistributionSerializer, \
@@ -92,12 +92,12 @@ class InfoApi(APIView):
         lang = request.query_params.get("lang", default_language)
         activate(lang)
         images_count = VoucherImported.objects.all().filter(
-            image_public_resized_10__isnull=False,
-            image_public_resized_10__gt=''
+            image_resized_10__isnull=False,
+            image_resized_10__gt=''
         ).count() + VoucherRepatriated.objects.all().count()
         species_count = Species.objects.filter(
-            voucher__image_public_resized_10__isnull=False,
-            voucher__image_public_resized_10__gt=''
+            voucher__image_resized_10__isnull=False,
+            voucher__image_resized_10__gt=''
         ).distinct().count()
         content = {
             'images': images_count,
@@ -650,10 +650,10 @@ class SpeciesListApiView(FlatMultipleModelAPIView, POSTRedirect):
                 ).exclude(
                     Q(vouchers_count__isnull=True) |
                     Q(vouchers_count=0) |
-                    Q(voucher__image_public_resized_10__exact='')
+                    Q(voucher__image_resized_10__exact='')
                 )
             species_queryset = species_queryset.filter(
-                filter_by_geo(self.request.query_params, "voucher__point__within")
+                filter_by_geo(self.request.query_params, "voucher__")
             ).distinct()
             self.species_count = species_queryset.count()
             results.append({
@@ -669,7 +669,7 @@ class SpeciesListApiView(FlatMultipleModelAPIView, POSTRedirect):
             logging.info(f"Getting synonyms: {self.request.get_full_path()}")
             synonyms_queryset = filter_query_set(Synonymy.objects.all(), self.request.query_params)
             synonyms_queryset = synonyms_queryset.filter(
-                filter_by_geo(self.request.query_params, "species__voucher__point__within")
+                filter_by_geo(self.request.query_params, "species__voucher__")
             ).distinct()
             self.synonyms_count = synonyms_queryset.count()
             results.append({
@@ -766,7 +766,7 @@ class SynonymyDetails(ScientificNameDetails):
 
 class DistributionList(ListAPIView):
     pagination_class = CustomPagination
-    queryset = Voucher.objects.all()
+    queryset = Voucher.objects.select_related("herbarium", "voucherimported__vouchercites")
     serializer_class = DistributionSerializer
 
     def get_queryset(self):
@@ -789,7 +789,7 @@ class SpecimensList(QueryList, POSTRedirect):
     """
     Gets the list of available specimens in the herbarium
     """
-    queryset = Voucher.objects.all()
+    queryset = Voucher.objects.select_related("herbarium", "voucherimported__vouchercites")
     serializer_class = SpecimenFinderSerializer
 
     def get_queryset(self):
@@ -821,7 +821,7 @@ class SpecimensList(QueryList, POSTRedirect):
             ).distinct()
 
         #query = Q(biodata_code__voucher_state=7)
-        query = Q(image_public_resized_10__isnull=False)
+        query = Q(image_resized_10__isnull=False)
         code = self.request.GET.get("code", None)
         herbarium = self.request.GET.get("herbarium", None)
         if herbarium is not None and herbarium != "all":
@@ -838,8 +838,8 @@ class SpecimensList(QueryList, POSTRedirect):
         image_filter = self.request.query_params.get("image_filter", "false").lower() == "true"
         if image_filter:
             query = query & (
-                Q(image_public_resized_10__isnull=False)# &
-                #Q(image_public_resized_60__isnull=False) &
+                Q(image_resized_10__isnull=False)# &
+                #Q(image_resized_60__isnull=False) &
                 #Q(image_public__isnull=False)
             )
         genbank_filter = self.request.query_params.get("genbank_filter", "false").lower() == "true"
@@ -847,13 +847,13 @@ class SpecimensList(QueryList, POSTRedirect):
             query = query & (
                 Q(associated_sequences__isnull=False)
             )
-        query = query & filter_by_geo(self.request.query_params, "point__within")
+        query = query & filter_by_geo(self.request.query_params, "")
         regions = self.request.GET.getlist("region", [])
         if len(regions) > 0:
             region_query = Q()
             for pk in regions:
                 region = Region.objects.get(pk=pk)
-                region_query = region_query | Q(point__within=region.geometry)
+                region_query = region_query | public_point_within("", region.geometry)
             query = query & region_query
         return queryset.filter(query).order_by(
             "scientific_name__genus__family__name",
@@ -887,7 +887,7 @@ class SpecimenDetails(RetrieveLangApiView):
     """
     Gets the information of a particular specimen
     """
-    queryset = Voucher.objects.all()
+    queryset = Voucher.objects.select_related("herbarium", "voucherimported__vouchercites")
     serializer_class = SpecimenDetailSerializer
 
 

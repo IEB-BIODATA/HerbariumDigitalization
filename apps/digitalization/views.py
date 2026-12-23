@@ -30,7 +30,7 @@ from apps.catalog.models import Species
 from intranet.utils import paginated_table
 from .forms import LoadColorProfileForm, VoucherImportedForm, GalleryImageForm, LicenceForm, PriorityVoucherForm, \
     GeneratedPageForm, TypeStatusFormSet, TypeStatusForm
-from .models import BiodataCode, GeneratedPage, VoucherImported, PriorityVouchersFile, VouchersView, \
+from .models import BiodataCode, GeneratedPage, VoucherImported, VoucherCITES, PriorityVouchersFile, VouchersView, \
     GalleryImage, BannerImage, VOUCHER_STATE, PostprocessingLog, TypeStatus, DCW_SQL, HerbariumMember
 from .serializers import PriorityVouchersSerializer, GeneratedPageSerializer, VoucherSerializer, \
     SpeciesGallerySerializer, GallerySerializer, PostprocessingLogSerializer
@@ -953,18 +953,12 @@ def update_voucher(request, voucher_id):
             ):
                 voucher.point = GEOSGeometry(
                     'POINT(' + str(voucher.decimal_longitude) + ' ' + str(voucher.decimal_latitude) + ')', srid=4326)
-                decimal_latitude_public = VoucherImported.public_point(voucher.decimal_latitude)
-                decimal_longitude_public = VoucherImported.public_point(voucher.decimal_longitude)
-                voucher.decimal_latitude_public = decimal_latitude_public
-                voucher.decimal_longitude_public = decimal_longitude_public
-                voucher.point_public = GEOSGeometry(
-                    'POINT(' + str(decimal_longitude_public) + ' ' + str(decimal_latitude_public) + ')', srid=4326)
             else:
                 voucher.point = None
-                voucher.decimal_latitude_public = None
-                voucher.decimal_longitude_public = None
-                voucher.point_public = None
             voucher.save()
+            is_cites = voucher.scientific_name is not None and voucher.scientific_name.cites
+            if is_cites or voucher.get_cites() is not None:
+                VoucherCITES.sync(voucher)
             #if voucher.image and voucher.biodata_code.voucher_state == 7:
             #    etiquette_picture.delay(int(voucher.pk))
             for form in formset.deleted_forms:

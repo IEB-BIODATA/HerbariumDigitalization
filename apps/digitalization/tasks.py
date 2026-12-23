@@ -5,7 +5,6 @@ import logging
 import math
 import os
 import shutil
-import textwrap
 from io import BytesIO
 from typing import List, Tuple, Type
 
@@ -28,7 +27,7 @@ from django.db.models import Model
 from apps.catalog.models import Species, Synonymy
 from apps.digitalization.models import DCW_SQL, PostprocessingLog
 from apps.digitalization.models import GalleryImage, BannerImage
-from apps.digitalization.models import VoucherImported, BiodataCode, ColorProfileFile, PriorityVouchersFile, Voucher
+from apps.digitalization.models import VoucherImported, VoucherCITES, BiodataCode, ColorProfileFile, PriorityVouchersFile, Voucher
 from apps.digitalization.storage_backends import PrivateMediaStorage, PublicMediaStorage, IAPrivateMediaStorage
 from apps.digitalization.utils import SessionFolder
 from apps.digitalization.utils import cr3_to_dng, dng_to_jpeg, dng_to_jpeg_color_profile
@@ -130,16 +129,22 @@ PARAMETERS = {
 
 
 @shared_task(name='etiquette_picture')
-def etiquette_picture(voucher_id, logger: logging.Logger = None):
+def etiquette_picture(voucher_id, logger: logging.Logger = None, source=None):
+    """
+    Publish the images of a CITES voucher with its label covered, keeping the originals private.
+    `source` is the uncovered image; without it, the current public image is used.
+    """
     if logger is None:
         logger = logging.getLogger(__name__)
     try:
-        voucher = VoucherImported.objects.get(pk=voucher_id)
+        voucher = VoucherCITES.objects.get(pk=voucher_id)
         logger.info("Working with {}".format(voucher.id))
         parameters = PARAMETERS[voucher.herbarium.collection_code]
         logger.debug(parameters)
-        image_file = PublicMediaStorage().open(voucher.image_public.name, "rb")
-        voucher_image = Image.open(image_file)
+        image_file = source or PublicMediaStorage().open(voucher.image_public.name, "rb")
+        original_image = Image.open(image_file)
+        original_image.load()
+        voucher_image = original_image.copy()
         voucher_image_editable = ImageDraw.Draw(voucher_image)
         voucher_image_editable.rectangle(parameters["RECTANGLE"], fill='#d7d6e0', outline="black", width=4)
         title_font = ImageFont.truetype('assets/font/arial.ttf', 70)
@@ -162,12 +167,6 @@ def etiquette_picture(voucher_id, logger: logging.Logger = None):
             parameters["FAMILY_POS"], voucher.scientific_name.genus.family.name,
             (0, 0, 0), anchor="ms", font=normal_font
         )
-        if voucher.locality is not None and voucher.locality != "":
-            locality = textwrap.fill(str(voucher.locality), width=60, break_long_words=False)
-            voucher_image_editable.text(
-                parameters["LOCALITY_POS"], locality,
-                (0, 0, 0), font=normal_font
-            )
         if voucher.georeferenced_date:
             georeferenced_date = voucher.georeferenced_date.strftime('%d-%m-%Y')
         else:
@@ -177,7 +176,7 @@ def etiquette_picture(voucher_id, logger: logging.Logger = None):
             (0, 0, 0), font=normal_font
         )
         voucher_image_editable.text(
-            parameters["RECORD_POS"], 'Leg. ' + voucher.recorded_by + ' ' + voucher.record_number,
+            parameters["RECORD_POS"], f"Leg. {voucher.recorded_by or ''} {voucher.record_number or ''}",
             (0, 0, 0), font=normal_font
         )
         if voucher.date_identified is not None and voucher.date_identified != "":
@@ -190,12 +189,15 @@ def etiquette_picture(voucher_id, logger: logging.Logger = None):
                 parameters["IDENTIFY_POS"], 'Det. ' + str(voucher.identified_by),
                 (0, 0, 0), font=normal_font
             )
-        if voucher.organism_remarks is not None and voucher.organism_remarks not in ["", "nan"]:
-            observation = textwrap.fill(str(voucher.organism_remarks), width=60, break_long_words=False)
-            voucher_image_editable.text(
-                parameters["OBS_POS"], 'Obs.: ' + observation,
-                (0, 0, 0), font=normal_font
-            )
+        if source is not None or not voucher.image_private_resized_60:
+            # image_private_resized_60 goes last: it marks that every original is already private
+            if source is not None or not voucher.image:
+                image_file.seek(0)
+                voucher.upload_image(image_file)
+            for scale_percent in [10, 60]:
+                voucher.upload_private_scaled_image(
+                    change_image_resolution(original_image, scale_percent), scale_percent
+                )
         edited_image_content = BytesIO()
         voucher_image.save(edited_image_content, format='JPEG')
         edited_image_content.seek(0)
@@ -204,9 +206,9 @@ def etiquette_picture(voucher_id, logger: logging.Logger = None):
         for scale_percent in [10, 60]:
             resized_image = change_image_resolution(voucher_image, scale_percent)
             voucher.upload_scaled_image(resized_image, scale_percent)
-        voucher.biodata_code.voucher_state = 7
-        voucher.biodata_code.save()
-        voucher.save()
+        if source is not None:
+            voucher.biodata_code.voucher_state = 7
+            voucher.biodata_code.save()
         logger.info("Image saved!")
         return True
     except Exception as e:
@@ -278,16 +280,20 @@ def scheduled_postprocess(input_folder: str, temp_folder: str, log_folder: str):
                                     voucher.upload_raw_image(file)
                                     voucher.save()
                                 with open(filename, "rb") as file:
-                                    #voucher.upload_image(file)
-                                    #file.seek(0)
-                                    voucher.upload_image(file, public=True)
-                                    file.seek(0)
-                                    image = Image.open(file)
-                                    for scale_percent in [10, 60]:
-                                        resized_image = change_image_resolution(image, scale_percent)
-                                        voucher.upload_scaled_image(resized_image, scale_percent)
-                                voucher.save()
-                                done = True #etiquette_picture(voucher.id, logger=process_logger)
+                                    if voucher.get_cites() is not None:
+                                        done = etiquette_picture(voucher.id, logger=process_logger, source=file)
+                                    else:
+                                        #voucher.upload_image(file)
+                                        #file.seek(0)
+                                        voucher.upload_image(file, public=True)
+                                        file.seek(0)
+                                        image = Image.open(file)
+                                        for scale_percent in [10, 60]:
+                                            resized_image = change_image_resolution(image, scale_percent)
+                                            voucher.upload_scaled_image(resized_image, scale_percent)
+                                        voucher.biodata_code.voucher_state = 7
+                                        voucher.biodata_code.save()
+                                        done = True
                             else:
                                 process_logger.error(
                                     "No voucher, or more than one, associated with ocurrence {}".format(
@@ -411,6 +417,8 @@ def clean_storage(log_folder: str):
                         (VoucherImported, "image_raw", "", ".CR3"),
                         (VoucherImported, "image_resized_10", "_resized_10", ".jpg"),
                         (VoucherImported, "image_resized_60", "_resized_60", ".jpg"),
+                        (VoucherCITES, "image_private_resized_10", "_private_resized_10", ".jpg"),
+                        (VoucherCITES, "image_private_resized_60", "_private_resized_60", ".jpg"),
                         (VoucherImported, "image", "", ".jpg"),
                     ]:
                         found = found or check_on_model(file_name, model, field, contains, extension, process_logger)
@@ -506,19 +514,23 @@ def process_pending_vouchers(self, pending_vouchers: List[str], user: int) -> st
                 "step": i, "total": total, "logs": logger[0].get_logs()
             })
             with open(os.path.join(temp_folder, raw_file.replace(".CR3", ".jpg")), "rb") as image_file:
-                voucher_imported.upload_image(image_file)
-                image_file.seek(0)
-                voucher_imported.upload_image(image_file, public=True)
-                image_file.seek(0)
-                image = Image.open(image_file)
-                for scale_percent in [10, 60]:
-                    resized_image = change_image_resolution(image, scale_percent)
-                    voucher_imported.upload_scaled_image(resized_image, scale_percent)
-                voucher_imported.save()
+                if voucher_imported.get_cites() is not None:
+                    if not etiquette_picture(voucher_imported.pk, logger=logger, source=image_file):
+                        raise RuntimeError(f"Label of voucher {voucher_imported.pk} could not be covered")
+                else:
+                    voucher_imported.upload_image(image_file)
+                    image_file.seek(0)
+                    voucher_imported.upload_image(image_file, public=True)
+                    image_file.seek(0)
+                    image = Image.open(image_file)
+                    for scale_percent in [10, 60]:
+                        resized_image = change_image_resolution(image, scale_percent)
+                        voucher_imported.upload_scaled_image(resized_image, scale_percent)
+                    voucher_imported.biodata_code.voucher_state = 7
+                    voucher_imported.biodata_code.save()
                 self.update_state(state='PROGRESS', meta={
                     "step": i, "total": total, "logs": logger[0].get_logs()
                 })
-                #etiquette_picture(int(voucher), logger=logger)
                 voucher_imported.refresh_from_db()
             log_object.processed_images += 1
             logger.info("Deep Archive image raw")

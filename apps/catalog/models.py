@@ -23,7 +23,7 @@ from django.utils.translation import gettext_lazy as _, pgettext_lazy
 from time import time_ns, time
 from typing import List, Dict, Tuple
 
-from intranet.utils import CatalogQuerySet
+from intranet.utils import CatalogQuerySet, public_point_within
 
 ATTRIBUTES = [
     "plant_habit", "env_habit",
@@ -167,7 +167,7 @@ class AttributeQuerySet(CatalogQuerySet, ABC):
         start = time_ns()
         query = Q()
         for geometry in geometries:
-            query |= Q(species__voucherimported__point__within=geometry)
+            query |= public_point_within("species__voucher__", geometry)
         queryset = self.filter(query).distinct()
         logging.debug(f"{self.__attribute_name__}: {query} and got {queryset}")
         logging.debug(
@@ -249,7 +249,7 @@ class TaxonomicQuerySet(CatalogQuerySet, ABC):
             query_name = f"{query_name}__"
         query = Q()
         for geometry in geometries:
-            query |= Q(**{f"{query_name}voucher__point__within": geometry})
+            query |= public_point_within(f"{query_name}voucher__", geometry)
         queryset = self.filter(query).distinct()
         logging.debug(f"{self.__rank_name__}: {query} and got {queryset}")
         logging.debug(

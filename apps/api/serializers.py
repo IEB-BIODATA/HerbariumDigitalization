@@ -154,14 +154,14 @@ class SampleSerializer(HyperlinkedModelSerializer):
 
     def get_image_resized_10(self, obj: VoucherImported) -> str:
         try:
-            return obj.image_public_resized_10.url
+            return obj.image_resized_10.url
         except ValueError:
             return "#"
 
     def get_image_resized_60(self, obj):
         try:
             if obj.herbarium.herbarium_type==0:
-                return obj.voucherimported.image_public_resized_60.url
+                return obj.voucherimported.image_resized_60.url
             elif obj.iiif:
                 return build_iiif_jpg_url(obj.iiif, width=2500)
         except Exception:
@@ -185,16 +185,16 @@ class SpeciesFinderSerializer(SpeciesSerializer):
         sample = Voucher.objects.filter(
             scientific_name=obj
         ).exclude(
-            Q(image_public_resized_10__isnull=True) |
-            Q(image_public_resized_10__exact='') 
+            Q(image_resized_10__isnull=True) |
+            Q(image_resized_10__exact='') 
         ).first()
 
         if sample is None:
             sample = Voucher.objects.filter(
                 scientific_name__in=get_children(obj)
             ).exclude(
-                Q(image_public_resized_10__isnull=True) |
-                Q(image_public_resized_10__exact='') 
+                Q(image_resized_10__isnull=True) |
+                Q(image_resized_10__exact='') 
             ).first()
 
         if sample:
@@ -289,8 +289,8 @@ class SpeciesDetailsSerializer(SpeciesSerializer):
         vouchers = Voucher.objects.filter(
             scientific_name__in=children
         ).exclude(
-            Q(image_public_resized_10__isnull=True) |
-            Q(image_public_resized_10__exact='')
+            Q(image_resized_10__isnull=True) |
+            Q(image_resized_10__exact='')
         ).order_by("herbarium__id").all()
         return SampleSerializer(
             instance=vouchers,
@@ -319,8 +319,8 @@ class SynonymyDetailsSerializer(SynonymyFinderSerializer):
 
 class DistributionSerializer(SampleSerializer):
     code = SerializerMethodField()
-    decimal_latitude = ReadOnlyField(source='decimal_latitude_public')
-    decimal_longitude = ReadOnlyField(source='decimal_longitude_public')
+    decimal_latitude = ReadOnlyField(source='get_decimal_latitude')
+    decimal_longitude = ReadOnlyField(source='get_decimal_longitude')
 
     class Meta:
         model = Voucher
@@ -340,8 +340,8 @@ class DistributionSerializer(SampleSerializer):
 
 class SpecimenFinderSerializer(SampleSerializer):
     herbarium_code = ReadOnlyField(source='herbarium.collection_code')
-    decimal_latitude = ReadOnlyField(source='decimal_latitude_public')
-    decimal_longitude = ReadOnlyField(source='decimal_longitude_public')
+    decimal_latitude = ReadOnlyField(source='get_decimal_latitude')
+    decimal_longitude = ReadOnlyField(source='get_decimal_longitude')
     species = SpeciesSerializer(source='scientific_name')
 
     class Meta:
@@ -357,6 +357,8 @@ class SpecimenFinderSerializer(SampleSerializer):
 class SpecimenDetailSerializer(SpecimenFinderSerializer):
     image = SerializerMethodField()
     iiif_url = SerializerMethodField()
+    locality = ReadOnlyField(source='get_locality')
+    organism_remarks = ReadOnlyField(source='get_organism_remarks')
 
     class Meta:
         model = Voucher
@@ -374,10 +376,10 @@ class SpecimenDetailSerializer(SpecimenFinderSerializer):
                 'url': build_iiif_jpg_url(obj.iiif, width=2500),
             }
         try:
-            if obj.image_public_resized_60:
+            if obj.voucherimported.image_resized_60:
                 return {
-                    'name': obj.image_public.name,
-                    'url': obj.image_public.url,
+                    'name': obj.voucherimported.image_public.name,
+                    'url': obj.voucherimported.image_public.url,
                 }
         except Exception:
             pass
@@ -392,10 +394,10 @@ class SpecimenDetailSerializer(SpecimenFinderSerializer):
                 return f"{settings.CANTALOUPE_HOST}/iiif/2/{image_public.name}/info.json"
             except ValueError:
                 pass
-        image_public_resized_10 = getattr(obj, "image_public_resized_10", None)
-        if image_public_resized_10:
+        image_resized_10 = getattr(obj, "image_resized_10", None)
+        if image_resized_10:
             try:
-                return f"{settings.CANTALOUPE_HOST}/iiif/2/{image_public_resized_10.name}/info.json"
+                return f"{settings.CANTALOUPE_HOST}/iiif/2/{image_resized_10.name}/info.json"
             except ValueError:
                 pass
         return ""

@@ -167,8 +167,8 @@ class VoucherSerializer(HyperlinkedModelSerializer):
             'other_catalog_numbers', 'catalog_number', 'recorded_by',
             'record_number', 'organism_remarks', 'species', 'locality',
             'verbatim_elevation', 'georeferenced_date', 'identified_by',
-            'date_identified', 'image_public', 'image_public_resized_10',
-            'image_public_resized_60', 'priority_voucher',
+            'date_identified', 'image_public', 'image_resized_10',
+            'priority_voucher',
             'image_voucher_url', 'image_voucher_thumb_url',
             'image_voucher_cr3_raw_url', 'image_voucher_jpg_raw_url',
             'image_voucher_jpg_raw_url_public', 'image_resized_60',
@@ -206,8 +206,8 @@ class VoucherSerializer(HyperlinkedModelSerializer):
     def get_image_resized_60(self, obj):
         if obj.herbarium.herbarium_type == 0:
             try:
-                if obj.image_public_resized_60:
-                    return obj.image_public_resized_60.url
+                if obj.image_resized_60:
+                    return obj.image_resized_60.url
             except Exception:
                 pass
         else:
