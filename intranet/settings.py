@@ -184,6 +184,10 @@ AWS_PUBLIC_MEDIA_LOCATION = 'media/public'
 DEFAULT_FILE_STORAGE = 'apps.digitalization.storage_backends.PublicMediaStorage'
 MEDIA_URL = os.environ.get("IMAGE_HOST")
 
+USE_LOCAL_MEDIA = DEBUG and os.environ.get("USE_LOCAL_MEDIA", "false") == "true"
+LOCAL_MEDIA_ROOT = os.path.join(BASE_DIR, "media")
+LOCAL_MEDIA_HOST = os.environ.get("LOCAL_MEDIA_HOST", "http://localhost:8000")
+
 AWS_PRIVATE_MEDIA_LOCATION = 'media/private'
 PRIVATE_FILE_STORAGE = 'apps.digitalization.storage_backends.PrivateMediaStorage'
 

@@ -304,7 +304,7 @@ class SpeciesDetailsSerializer(SpeciesSerializer):
         ).data
 
     def get_herbarium_url(self, obj: Species) -> str:
-        return f"{settings.HERBARIUM_FRONTEND}/catalog/details/species/{obj.id}"
+        return f"{settings.HERBARIUM_FRONTEND}/catalog/details/{obj.unique_taxon_id}"
 
 
 class SynonymyDetailsSerializer(SynonymyFinderSerializer):

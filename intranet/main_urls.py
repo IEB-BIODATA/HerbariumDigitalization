@@ -36,4 +36,7 @@ handler500 = 'intranet.views.handler500'
 
 if settings.DEBUG:
     urlpatterns += static(settings.STATIC_URL, document_root=settings.STATIC_ROOT)
-    urlpatterns += static('media/', document_root=settings.MEDIA_ROOT)
+
+if settings.USE_LOCAL_MEDIA:
+    from intranet.local_media import local_media
+    urlpatterns += [re_path(r'^media/(?P<scope>public|private)/(?P<name>.+)$', local_media)]
