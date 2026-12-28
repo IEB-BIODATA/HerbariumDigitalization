@@ -95,11 +95,12 @@
                                 "locality"
                             );
                         }
+                        console.log(error);
                         const keys = Object.keys(errorData[columns[0]]);
                         keys.forEach(key => {
                             const row = {};
                             columns.forEach(column => {
-                                row[column] = errorData[column][key];
+                                row[column] = errorData[column]?.[key] ?? "";
                             });
                             rows.push(row);
                         });

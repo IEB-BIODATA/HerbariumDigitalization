@@ -728,7 +728,7 @@ def get_species(data_candid: pd.Series, logger: logging.Logger) -> Tuple[Species
         ).order_by('-similarity')
         if len(similarity_values) > 0:
             logger.debug("Similarity found on accepted species")
-            if similarity_values[0].similarity < 1:
+            if similarity_values[0].similarity <= 1:
                 info['similarity'] = similarity_values[0].similarity
                 info['scientific_name_similarity'] = similarity_values[0].scientific_name
                 info['synonymy_similarity'] = ''
