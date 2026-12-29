@@ -20,6 +20,9 @@ from django.contrib import admin
 from django.contrib.auth import views as auth_views
 from django.contrib.auth.views import LogoutView
 from django.urls import re_path
+from django.contrib.auth.decorators import login_required
+from django.urls import path
+from django.views.static import serve
 
 
 urlpatterns = [
@@ -34,6 +37,28 @@ urlpatterns = [
 handler404 = 'intranet.views.handler404'
 handler500 = 'intranet.views.handler500'
 
-if settings.DEBUG:
-    urlpatterns += static(settings.STATIC_URL, document_root=settings.STATIC_ROOT)
-    urlpatterns += static('media/', document_root=settings.MEDIA_ROOT)
+
+if settings.DEBUG and settings.DEV_HYBRID_STORAGE:
+
+    urlpatterns += static(
+        settings.DEV_MEDIA_URL + "media/public/",
+        document_root=(
+            settings.DEV_MEDIA_ROOT / "media/public"
+        ),
+    )
+
+    urlpatterns += [
+        path(
+            "__dev_media__/media/private/<path:path>",
+            login_required(serve),
+            {
+                "document_root": (
+                    settings.DEV_MEDIA_ROOT / "media/private"
+                )
+            },
+        ),
+    ]
+
+#if settings.DEBUG:
+#    urlpatterns += static(settings.STATIC_URL, document_root=settings.STATIC_ROOT)
+#    urlpatterns += static('media/', document_root=settings.MEDIA_ROOT)

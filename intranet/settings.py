@@ -173,15 +173,34 @@ if DEBUG:
     STATIC_URL = 'static/'
 else:
     STORAGES = {
-        'staticfiles': {
-            'BACKEND': 'apps.digitalization.storage_backends.StaticStorage',
-        }
+        "default": {
+            "BACKEND": (
+                "apps.digitalization.storage_backends.PublicMediaStorage"
+            ),
+        },
+        "staticfiles": {
+            "BACKEND": (
+                "django.contrib.staticfiles.storage.StaticFilesStorage"
+                if DEBUG
+                else "apps.digitalization.storage_backends.StaticStorage"
+            ),
+        },
     }
     AWS_STATIC_LOCATION = 'static/digitalization/'
     STATIC_URL = os.environ.get("DIGITALIZATION_STATIC_HOST")
 
+DJANGO_STORAGE_MODE = os.environ.get(
+    "DJANGO_STORAGE_MODE", "s3"
+)
+
+DEV_HYBRID_STORAGE = DJANGO_STORAGE_MODE == "hybrid"
+
+DEV_MEDIA_ROOT = BASE_DIR / "media_dev"
+DEV_MEDIA_URL = "/__dev_media__/"
+
 AWS_PUBLIC_MEDIA_LOCATION = 'media/public'
 DEFAULT_FILE_STORAGE = 'apps.digitalization.storage_backends.PublicMediaStorage'
+
 MEDIA_URL = os.environ.get("IMAGE_HOST")
 
 AWS_PRIVATE_MEDIA_LOCATION = 'media/private'

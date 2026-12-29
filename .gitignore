@@ -22,6 +22,7 @@ sdist/
 var/
 wheels/
 share/python-wheels/
+media_dev/
 *.egg-info/
 .installed.cfg
 *.egg
