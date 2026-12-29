@@ -37,11 +37,17 @@ ENV PYTHONPATH=/app:$PYTHONPATH
 
 ENTRYPOINT [ \
     "gunicorn", "intranet.wsgi:application", \
-    "--bind", "0.0.0.0:8000", \
-    "--log-level", "debug", \
-    "--access-logformat", "'%(h)s %(l)s %(u)s %(t)s \"%(r)s\" %(s)s %(b)s \"%(f)s\" \"%(a)s\" %(L)s \"%({header_name}i)s\"'", \
-    "--access-logfile", "/var/log/gunicorn/access.log", \
-    "--workers=2", \
-    "--timeout=120", \
+    "--bind=0.0.0.0:8000", \
+    "--log-level=info", \
+    "--access-logformat", "%(h)s %(l)s %(u)s %(t)s \"%(r)s\" %(s)s %(b)s \"%(f)s\" \"%(a)s\" duration=%(L)s", \
+    "--access-logfile=/var/log/gunicorn/access.log", \
+    "--workers=3", \
+    "--worker-class=gthread", \
+    "--threads=2", \
+    "--timeout=60", \
+    "--graceful-timeout=30", \
+    "--keep-alive=5", \
+    "--max-requests=2000", \
+    "--max-requests-jitter=200", \
     "--preload" \
 ]
