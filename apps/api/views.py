@@ -821,7 +821,14 @@ class SpecimensList(QueryList, POSTRedirect):
             ).distinct()
 
         #query = Q(biodata_code__voucher_state=7)
-        query = Q(image_public_resized_10__isnull=False)
+        #query = Q(image_public_resized_10__isnull=False)
+        query = (
+            Q(voucherimported__biodata_code__voucher_state__in=[0, 7, 8])
+            | Q(voucherimported__isnull=True)
+        ) & (
+            Q(image_public_resized_10__isnull=False)
+            & ~Q(image_public_resized_10="")
+        )
         code = self.request.GET.get("code", None)
         herbarium = self.request.GET.get("herbarium", None)
         if herbarium is not None and herbarium != "all":
